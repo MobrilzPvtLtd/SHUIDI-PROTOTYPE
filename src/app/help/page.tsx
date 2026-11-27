@@ -1,0 +1,132 @@
+"use client";
+
+import React, { useState } from "react";
+import { BookOpen, Printer, Search } from "lucide-react";
+import { useShuidi } from "@/context/ShuidiContext";
+import { Card, CardContent, CardHeader } from "@/components/ui/Card";
+import { Button } from "@/components/ui/Button";
+
+const MANUAL_SECTIONS = {
+  EN: [
+    {
+      title: "1. Infiltrometer Tube Setup & Geometry",
+      body: "Insert the testing ring vertically into the prepared soil pit at the target depth (Quota di prova). The standard BMC ring internal diameter is 295 mm (radius 0.1475 m). If adopting a different internal diameter, select 'Custom Diameter' on the Test Setup screen so cross-sectional area (pi * r^2) updates automatically.",
+    },
+    {
+      title: "2. Water Temperature & Viscosity Correction (Rt)",
+      body: "Measure the water temperature inside the supply canister using a calibrated field thermometer. Enter the temperature in degrees Celsius (1 C to 50 C). SHUIDI automatically applies the temperature-viscosity correction factor: Rt = (2.2902 * 0.9842^T) / (T^0.1702).",
+    },
+    {
+      title: "3. Dual Testing Workflow (Unsaturated vs. Saturated)",
+      body: "Regional geotechnical legislation requires running the test under both Unsaturated (Dry Soil) and Saturated (Wet Soil) conditions. Complete the Dry Soil test first, perform the required pre-soaking interval, and then execute the Saturated Soil test.",
+    },
+    {
+      title: "4. Using the Pit 'Woah' Stopwatch",
+      body: "When one technician pours water inside the pit and yells 'Woah!' upon reaching the mark, the surface operator simply taps the large green LOG STEP button. Cumulative elapsed time is recorded automatically without typing. Once the final step is recorded, an Alert Flag locks the timer and highlights the governing minimum infiltration rate (mm/h).",
+    },
+  ],
+  IT: [
+    {
+      title: "1. Posizionamento Tubo Infiltrometro e Geometria",
+      body: "Inserire l'anello infiltrometrico verticalmente nello scavo alla quota di prova prevista. Il diametro interno standard BMC e di 295 mm (raggio 0.1475 m). Se si utilizza un diametro differente, selezionare 'Diametro Personalizzato' nella schermata iniziale per ricalcolare automaticamente la sezione (pi * r^2).",
+    },
+    {
+      title: "2. Temperatura dell'Acqua e Correzione Viscosita (Rt)",
+      body: "Misurare la temperatura dell'acqua nella tanica con un termometro da campo. Inserire il valore in gradi Celsius (da 1 C a 50 C). SHUIDI calcola automaticamente il fattore di correzione viscosita: Rt = (2.2902 * 0.9842^T) / (T^0.1702).",
+    },
+    {
+      title: "3. Doppia Procedura (Suolo Insaturo e Saturo)",
+      body: "La normativa geotecnica vigente richiede l'esecuzione della prova sia in condizioni insature (suolo secco) sia in condizioni sature (suolo umido). Eseguire prima la prova su suolo secco, effettuare la saturazione prevista e procedere con la prova satura.",
+    },
+    {
+      title: "4. Utilizzo del Cronometro da Campo",
+      body: "Quando l'operatore nello scavo segnala il raggiungimento del livello, l'operatore in superficie preme il grande pulsante verde REGISTRA FASE. Il tempo cumulativo viene salvato istantaneamente. Al completamento dell'ultima fase, un avviso blocca il timer ed evidenzia l'infiltrabilita minima di progetto (mm/h).",
+    },
+  ],
+};
+
+export default function HelpPage() {
+  const { lang, setLang } = useShuidi();
+  const [query, setQuery] = useState("");
+
+  const sections = MANUAL_SECTIONS[lang].filter(
+    (s) =>
+      s.title.toLowerCase().includes(query.toLowerCase()) ||
+      s.body.toLowerCase().includes(query.toLowerCase())
+  );
+
+  return (
+    <div className="max-w-4xl mx-auto space-y-6">
+      <div className="space-y-3">
+        <div>
+          <h1 className="text-2xl font-bold text-[#0F172A]">
+            {lang === "EN"
+              ? "SHUIDI Field Instruction Manual & Help"
+              : "Manuale Operativo da Campo SHUIDI"}
+          </h1>
+          <p className="text-sm text-[#475569] mt-1">
+            {lang === "EN"
+              ? "Bilingual geotechnical procedure reference (100% available offline)."
+              : "Guida procedurale geotecnica bilingue (disponibile 100% offline)."}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2 no-print">
+          <Button
+            variant={lang === "EN" ? "primary" : "outline"}
+            size="sm"
+            onClick={() => setLang("EN")}
+          >
+            English
+          </Button>
+          <Button
+            variant={lang === "IT" ? "primary" : "outline"}
+            size="sm"
+            onClick={() => setLang("IT")}
+          >
+            Italiano
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => window.print()}
+          >
+            <Printer className="w-4 h-4" />
+            <span>{lang === "EN" ? "Print / Save PDF" : "Stampa / Salva PDF"}</span>
+          </Button>
+        </div>
+      </div>
+
+      <div className="relative no-print">
+        <Search className="w-4 h-4 text-[#475569] absolute left-3.5 top-3" />
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={
+            lang === "EN"
+              ? "Search manual topics (e.g. Rt, 295 mm, stopwatch)..."
+              : "Cerca nel manuale (es. Rt, 295 mm, cronometro)..."
+          }
+          className="w-full pl-10 pr-4 py-2.5 bg-white border border-[#CBD5E1] rounded-lg text-sm"
+        />
+      </div>
+
+      <div className="space-y-4">
+        {sections.map((sec) => (
+          <Card key={sec.title}>
+            <CardHeader className="flex items-center gap-2 bg-[#F8FAFC]">
+              <BookOpen className="w-4 h-4 text-[#0A4D94]" />
+              <h2 className="text-base font-bold text-[#0F172A]">{sec.title}</h2>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-[#334155] leading-relaxed">
+                {sec.body}
+              </p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}

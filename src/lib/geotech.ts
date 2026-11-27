@@ -1,0 +1,183 @@
+export type TestCondition = "UNSATURATED" | "SATURATED";
+
+export interface StepReading {
+  stepNumber: number;
+  volumeLiters: number;
+  cumulativeTimeSec: number;
+  lapTimeSec: number;
+  percolationMs: number;
+  infiltrationMmh: number;
+  isMinimum: boolean;
+}
+
+export interface TestConfiguration {
+  tubeDiameterMm: number;
+  tubeRadiusM: number;
+  tubeAreaSqm: number;
+  waterTempC: number;
+  viscosityRt: number;
+  stepCount: number;
+  volumePerStepL: number;
+}
+
+export interface FieldTestRecord {
+  id: string;
+  testCode: string;
+  projectName: string;
+  clientName: string;
+  testDate: string;
+  address: string;
+  gpsLat: string;
+  gpsLng: string;
+  gpsAccuracyM: number | null;
+  testDepthM: number;
+  soilBottomDepthM: number;
+  notes: string;
+  status: "COMPLETED" | "DRAFT";
+  config: TestConfiguration;
+  unsaturatedSteps: StepReading[];
+  saturatedSteps: StepReading[];
+  minUnsaturatedMmh: number | null;
+  minSaturatedMmh: number | null;
+  updatedAt: string;
+}
+
+export interface LicenseProfile {
+  deviceId: string;
+  activationKey: string;
+  firmName: string;
+  licenseType: "ANNUAL" | "PERPETUAL";
+  expiryDate: string;
+  status: "ACTIVE" | "EXPIRED" | "UNLICENSED";
+  taxId: string;
+  accreditation: string;
+  customLogoText: string;
+}
+
+/**
+ * Exact Excel formula: =(2.2902*(POWER(0.9842,T)))/(POWER(T,0.1702))
+ */
+export function computeRt(tempC: number): number {
+  const safeT = Math.max(1, Math.min(50, tempC));
+  return (2.2902 * Math.pow(0.9842, safeT)) / Math.pow(safeT, 0.1702);
+}
+
+/**
+ * Note: Excel uses 3.14 * POWER(r, 2)
+ */
+export function computeTubeArea(radiusM: number): number {
+  return 3.14 * Math.pow(radiusM, 2);
+}
+
+/**
+ * Exact Excel formula: =((V/1000)/(t * 3.14 * POWER(r,2))) * Rt
+ */
+export function computeStepMetrics(
+  stepNumber: number,
+  volumeLiters: number,
+  cumulativeTimeSec: number,
+  prevCumulativeTimeSec: number,
+  radiusM: number,
+  rt: number
+): StepReading {
+  const safeTime = Math.max(1, cumulativeTimeSec);
+  const lapTimeSec = Math.max(0, safeTime - prevCumulativeTimeSec);
+  const area = computeTubeArea(radiusM);
+  const percolationMs = ((volumeLiters / 1000) / (safeTime * area)) * rt;
+  const infiltrationMmh = percolationMs * 3600000;
+
+  return {
+    stepNumber,
+    volumeLiters,
+    cumulativeTimeSec: safeTime,
+    lapTimeSec,
+    percolationMs,
+    infiltrationMmh,
+    isMinimum: false,
+  };
+}
+
+export function recalculateAndFlagMinimum(
+  steps: StepReading[],
+  radiusM: number,
+  rt: number
+): { updatedSteps: StepReading[]; minMmh: number | null } {
+  if (steps.length === 0) {
+    return { updatedSteps: [], minMmh: null };
+  }
+
+  let prevTime = 0;
+  let minVal = Infinity;
+
+  const computed = steps.map((s) => {
+    const item = computeStepMetrics(
+      s.stepNumber,
+      s.volumeLiters,
+      s.cumulativeTimeSec,
+      prevTime,
+      radiusM,
+      rt
+    );
+    prevTime = item.cumulativeTimeSec;
+    if (item.infiltrationMmh < minVal) {
+      minVal = item.infiltrationMmh;
+    }
+    return item;
+  });
+
+  const flagged = computed.map((s) => ({
+    ...s,
+    isMinimum: Math.abs(s.infiltrationMmh - minVal) < 1e-6,
+  }));
+
+  return { updatedSteps: flagged, minMmh: minVal === Infinity ? null : minVal };
+}
+
+function buildSeedSteps(timesSec: number[], radiusM: number, rt: number): StepReading[] {
+  const raw: StepReading[] = timesSec.map((t, idx) => ({
+    stepNumber: idx + 1,
+    volumeLiters: idx + 1,
+    cumulativeTimeSec: t,
+    lapTimeSec: 0,
+    percolationMs: 0,
+    infiltrationMmh: 0,
+    isMinimum: false,
+  }));
+  return recalculateAndFlagMinimum(raw, radiusM, rt).updatedSteps;
+}
+
+const seedRt = computeRt(17);
+const seedDrySteps = buildSeedSteps([9, 30, 55, 75, 100, 120, 143, 158, 180, 205], 0.1475, seedRt);
+const seedWetSteps = buildSeedSteps([22, 40, 60, 88, 114, 145, 173, 203, 230, 260], 0.1475, seedRt);
+
+export const INITIAL_SEED_RECORDS: FieldTestRecord[] = [
+  {
+    id: "mipa-01",
+    testCode: "MIPA 01",
+    projectName: "Chiuduno (BG)",
+    clientName: "SOC. AGR. MIPA DI LOCATELLI LUIGI & C. S.N.C.",
+    testDate: "2022-02-23",
+    address: "Via Donati 48, Chiuduno (BG)",
+    gpsLat: "45.65120",
+    gpsLng: "9.83210",
+    gpsAccuracyM: 3,
+    testDepthM: 2.2,
+    soilBottomDepthM: 3.5,
+    notes: "Reference benchmark test from CHIUDUNO (1).xlsx. Silty sand with medium gravel.",
+    status: "COMPLETED",
+    config: {
+      tubeDiameterMm: 295,
+      tubeRadiusM: 0.1475,
+      tubeAreaSqm: computeTubeArea(0.1475),
+      waterTempC: 17,
+      viscosityRt: seedRt,
+      stepCount: 10,
+      volumePerStepL: 1,
+    },
+    unsaturatedSteps: seedDrySteps,
+    saturatedSteps: seedWetSteps,
+    minUnsaturatedMmh: Math.min(...seedDrySteps.map((s) => s.infiltrationMmh)),
+    minSaturatedMmh: Math.min(...seedWetSteps.map((s) => s.infiltrationMmh)),
+    updatedAt: "2026-11-20T10:30:00Z",
+  },
+];
