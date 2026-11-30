@@ -1,4 +1,4 @@
-export const DEMO_MODE = process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_SHUIDI_DEMO === "true";
+export const DEMO_MODE = process.env.NEXT_PUBLIC_SHUIDI_DEMO !== "false";
 export interface LicensePayload {
   version: 1;
   deviceId: string;
