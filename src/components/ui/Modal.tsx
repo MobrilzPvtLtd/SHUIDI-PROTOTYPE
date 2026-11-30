@@ -1,5 +1,6 @@
 "use client";
 
+import { useShuidi } from "@/context/ShuidiContext";
 import React from "react";
 import { X } from "lucide-react";
 
@@ -14,6 +15,7 @@ export function Modal({
   title: string;
   children: React.ReactNode;
 }) {
+  const { t } = useShuidi();
   if (!open) return null;
 
   return (
@@ -25,7 +27,7 @@ export function Modal({
             type="button"
             onClick={onClose}
             className="p-1.5 rounded-lg text-[#475569] hover:bg-[#E2E8F0] cursor-pointer"
-            aria-label="Close modal"
+            aria-label={t["Close modal"]}
           >
             <X className="w-4 h-4" />
           </button>

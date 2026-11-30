@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/ui/Modal";
 
 export default function RecordsArchivePage() {
-  const { records, deleteRecord, t, license } = useShuidi();
+  const { records, deleteRecord, t, license, canMutate, loadBenchmarks } = useShuidi();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"ALL" | "COMPLETED" | "DRAFT">("ALL");
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
@@ -27,7 +27,7 @@ export default function RecordsArchivePage() {
   });
 
   const handleConfirmDelete = () => {
-    if (deleteTargetId && confirmWord.trim().toUpperCase() === "CONFIRM") {
+    if (canMutate && deleteTargetId && confirmWord.trim().toUpperCase() === "CONFIRM") {
       deleteRecord(deleteTargetId);
       setDeleteTargetId(null);
       setConfirmWord("");
@@ -40,20 +40,20 @@ export default function RecordsArchivePage() {
         <div>
           <h1 className="text-xl font-bold text-[#0F172A]">{t.recordsArchive}</h1>
           <p className="text-xs text-[#475569]">
-            {filtered.length} investigation(s) stored locally
-          </p>
+            {filtered.length}{t["investigation(s) stored locally"]}</p>
         </div>
 
         {license.status === "ACTIVE" && (
           <Link href="/test/setup">
             <Button variant="primary" size="sm">
               <Plus className="w-4 h-4" />
-              <span>New</span>
+              <span>{t["New"]}</span>
             </Button>
           </Link>
         )}
       </div>
 
+      <Button variant="outline" disabled={!canMutate} onClick={loadBenchmarks}>{t.loadBenchmarks}</Button>
       {/* Search & Filter */}
       <div className="space-y-2.5">
         <div className="relative">
@@ -89,9 +89,7 @@ export default function RecordsArchivePage() {
       {filtered.length === 0 ? (
         <Card>
           <CardContent className="py-10 text-center space-y-3">
-            <p className="text-sm text-[#475569] font-medium">
-              No matching infiltration records found.
-            </p>
+            <p className="text-sm text-[#475569] font-medium">{t["No matching infiltration records found."]}</p>
             <Button
               variant="outline"
               size="sm"
@@ -99,9 +97,7 @@ export default function RecordsArchivePage() {
                 setSearch("");
                 setStatusFilter("ALL");
               }}
-            >
-              Clear Filters
-            </Button>
+            >{t["Clear Filters"]}</Button>
           </CardContent>
         </Card>
       ) : (
@@ -109,22 +105,20 @@ export default function RecordsArchivePage() {
           {filtered.map((rec) => (
             <Card key={rec.id}>
               <CardContent className="space-y-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-[#0A4D94] text-base">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                    <span className="font-bold text-[#0A4D94] text-base whitespace-nowrap">
                       {rec.testCode}
                     </span>
                     <Badge
                       variant={rec.status === "COMPLETED" ? "success" : "warning"}
                     >
-                      {rec.status}
+                      {rec.status === "COMPLETED" ? t.completedOnly : t.draftsOnly}
                     </Badge>
                   </div>
-                  <div className="text-right">
-                    <span className="text-[10px] uppercase font-bold text-[#475569] block">
-                      Min Sat
-                    </span>
-                    <span className="text-sm font-bold text-[#16A34A] tabular-nums">
+                  <div className="text-right shrink-0 max-w-[52%]">
+                    <span className="text-[10px] uppercase font-bold text-[#475569] block leading-tight">{t["Min Sat"]}</span>
+                    <span className="text-sm font-bold text-[#16A34A] tabular-nums whitespace-nowrap">
                       {rec.minSaturatedMmh
                         ? `${rec.minSaturatedMmh.toFixed(2)} mm/h`
                         : "--"}
@@ -150,7 +144,7 @@ export default function RecordsArchivePage() {
                   <Link href={`/records/${rec.id}`} className="flex-1">
                     <Button variant="outline" size="sm" className="w-full">
                       <Eye className="w-3.5 h-3.5" />
-                      <span>Open Record</span>
+                      <span>{t["Open Record"]}</span>
                     </Button>
                   </Link>
                   <Button
@@ -160,7 +154,7 @@ export default function RecordsArchivePage() {
                       setConfirmWord("");
                       setDeleteTargetId(rec.id);
                     }}
-                    aria-label="Delete record"
+                    disabled={!canMutate} aria-label={t["Delete record"]}
                   >
                     <Trash2 className="w-4 h-4 text-[#DC2626]" />
                   </Button>
@@ -174,31 +168,25 @@ export default function RecordsArchivePage() {
       <Modal
         open={deleteTargetId !== null}
         onClose={() => setDeleteTargetId(null)}
-        title="Confirm Permanent Deletion"
+        title={t["Confirm Permanent Deletion"]}
       >
         <div className="space-y-4">
-          <p className="text-sm text-[#334155]">
-            This action permanently deletes the test record. Type{" "}
-            <strong>CONFIRM</strong> below to proceed.
-          </p>
+          <p className="text-sm text-[#334155]">{t["This action permanently deletes the test record. Type"]}{" "}
+            <strong>CONFIRM</strong>{t["below to proceed."]}</p>
           <input
             type="text"
             value={confirmWord}
             onChange={(e) => setConfirmWord(e.target.value)}
-            placeholder="Type CONFIRM"
+            placeholder={t["Type CONFIRM"]}
             className="w-full px-3 py-2 border border-[#CBD5E1] rounded-xl text-sm"
           />
           <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => setDeleteTargetId(null)}>
-              Cancel
-            </Button>
+            <Button variant="outline" onClick={() => setDeleteTargetId(null)}>{t["Cancel"]}</Button>
             <Button
               variant="danger"
               disabled={confirmWord.trim().toUpperCase() !== "CONFIRM"}
               onClick={handleConfirmDelete}
-            >
-              Delete
-            </Button>
+            >{t["Delete"]}</Button>
           </div>
         </div>
       </Modal>

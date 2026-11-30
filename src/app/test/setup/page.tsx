@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { MapPin, RefreshCw, AlertCircle, ArrowRight, Save } from "lucide-react";
 import { useShuidi } from "@/context/ShuidiContext";
 import {
+  recalculateAndFlagMinimum,
   computeRt,
   computeTubeArea,
   FieldTestRecord,
@@ -17,9 +18,10 @@ function TestSetupContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const editId = searchParams.get("edit");
+  const cloneId = searchParams.get("clone");
 
   const {
-    t,
+    t, canMutate, isHydrated,
     records,
     addOrUpdateRecord,
     defaultDiameterMm,
@@ -27,6 +29,8 @@ function TestSetupContent() {
   } = useShuidi();
 
   const existing = editId ? getRecordById(editId) : undefined;
+  const source = cloneId ? getRecordById(cloneId) : existing;
+  const [cloneConfirmed, setCloneConfirmed] = useState(false);
 
   const [projectName, setProjectName] = useState(
     existing?.projectName ?? "Chiuduno (BG)"
@@ -41,10 +45,10 @@ function TestSetupContent() {
     existing?.testDate ?? new Date().toISOString().split("T")[0]
   );
   const [address, setAddress] = useState(existing?.address ?? "");
-  const [gpsLat, setGpsLat] = useState(existing?.gpsLat ?? "45.65120");
-  const [gpsLng, setGpsLng] = useState(existing?.gpsLng ?? "9.83210");
+  const [gpsLat, setGpsLat] = useState(existing?.gpsLat ?? "");
+  const [gpsLng, setGpsLng] = useState(existing?.gpsLng ?? "");
   const [gpsAcc, setGpsAcc] = useState<number | null>(
-    existing?.gpsAccuracyM ?? 3
+    existing?.gpsAccuracyM ?? null
   );
   const [gpsLoading, setGpsLoading] = useState(false);
   const [manualGpsOpen, setManualGpsOpen] = useState(false);
@@ -53,7 +57,7 @@ function TestSetupContent() {
     String(existing?.testDepthM ?? "2.20")
   );
   const [soilBottomDepthM, setSoilBottomDepthM] = useState(
-    String(existing?.soilBottomDepthM ?? "3.50")
+    String(existing?.soilBottomDepthM ?? "")
   );
   const [notes, setNotes] = useState(existing?.notes ?? "");
 
@@ -81,22 +85,30 @@ function TestSetupContent() {
   const [discardModalOpen, setDiscardModalOpen] = useState(false);
 
   useEffect(() => {
-    if (existing) {
+    if (source) {
+      const existing = source;
       setProjectName(existing.projectName);
       setClientName(existing.clientName);
-      setTestCode(existing.testCode);
-      setTestDate(existing.testDate);
+      setTestCode(cloneId ? `${existing.testCode}-NEXT-${records.length + 1}` : existing.testCode);
+      setTestDate(cloneId ? new Date().toLocaleDateString("en-CA") : existing.testDate);
       setAddress(existing.address);
       setGpsLat(existing.gpsLat);
       setGpsLng(existing.gpsLng);
       setGpsAcc(existing.gpsAccuracyM);
       setTestDepthM(String(existing.testDepthM));
-      setSoilBottomDepthM(String(existing.soilBottomDepthM));
-      setNotes(existing.notes);
+      setSoilBottomDepthM(existing.soilBottomDepthM === null ? "" : String(existing.soilBottomDepthM));
+      setNotes(cloneId ? "" : existing.notes);
+      setUseDefaultTube(existing.config.tubeDiameterMm === 295);
+      setCustomDiamMm(String(existing.config.tubeDiameterMm));
+      setWaterTempC(String(existing.config.waterTempC));
+      setUseDefaultSteps(existing.config.stepCount === 10 && existing.config.volumePerStepL === 1);
+      setStepCount(String(existing.config.stepCount));
+      setVolPerStep(String(existing.config.volumePerStepL));
+      setCloneConfirmed(false);
     }
-  }, [existing]);
+  }, [source, cloneId, records.length]);
 
-  const activeDiamMm = useDefaultTube ? 295 : Number(customDiamMm) || 295;
+  const activeDiamMm = useDefaultTube ? 295 : Number(customDiamMm);
   const activeRadiusM = activeDiamMm / 2000;
   const activeAreaSqm = computeTubeArea(activeRadiusM);
   const parsedTemp = Number(waterTempC);
@@ -128,29 +140,35 @@ function TestSetupContent() {
 
   const buildRecord = (status: "DRAFT" | "COMPLETED"): FieldTestRecord | null => {
     setFormError(null);
+    if (!canMutate || !isHydrated || ((editId || cloneId) && !source)) return null;
+    if (cloneId && !cloneConfirmed) { setFormError(t.confirmClone); return null; }
     if (!testCode.trim() || !projectName.trim() || !clientName.trim()) {
-      setFormError("Test Code, Project Name, and Client Identification are required.");
+      setFormError(t["Test Code, Project Name, and Client Identification are required."]);
       return null;
     }
     if (!tempValid) {
       setFormError(
-        "Water temperature must be between 1 C and 50 C to compute valid viscosity correction (Rt)."
+        t["Water temperature must be between 1 C and 50 C to compute valid viscosity correction (Rt)."]
       );
       return null;
     }
-    if (activeDiamMm < 10 || activeDiamMm > 2000) {
-      setFormError("Tube internal diameter must be between 10 mm and 2000 mm.");
+    if (!Number.isFinite(activeDiamMm) || activeDiamMm < 10 || activeDiamMm > 2000) {
+      setFormError(t["Tube internal diameter must be between 10 mm and 2000 mm."]);
       return null;
     }
     const sCount = useDefaultSteps ? 10 : Number(stepCount);
     const sVol = useDefaultSteps ? 1 : Number(volPerStep);
-    if (sCount < 1 || sCount > 50 || sVol <= 0) {
-      setFormError("Steps must be between 1 and 50 with positive water volume.");
+    if (!Number.isInteger(sCount) || sCount < 1 || sCount > 50 || !Number.isFinite(sVol) || sVol <= 0) {
+      setFormError(t["Steps must be between 1 and 50 with positive water volume."]);
       return null;
     }
 
+    if (!testDate || !testDepthM.trim() || !Number.isFinite(Number(testDepthM)) || (soilBottomDepthM.trim() && !Number.isFinite(Number(soilBottomDepthM)))) { setFormError(t.invalidMetadata); return null; }
+    if (existing && (existing.unsaturatedSteps.length || existing.saturatedSteps.length) && (sCount !== existing.config.stepCount || sVol !== existing.config.volumePerStepL)) { setFormError(t.lockedSteps); return null; }
+    const dry = recalculateAndFlagMinimum(existing?.unsaturatedSteps ?? [], activeRadiusM, liveRt);
+    const wet = recalculateAndFlagMinimum(existing?.saturatedSteps ?? [], activeRadiusM, liveRt);
     return {
-      id: existing?.id ?? `test-${Date.now()}`,
+      id: existing?.id ?? `test-${crypto.randomUUID()}`,
       testCode: testCode.trim(),
       projectName: projectName.trim(),
       clientName: clientName.trim(),
@@ -160,7 +178,7 @@ function TestSetupContent() {
       gpsLng,
       gpsAccuracyM: gpsAcc,
       testDepthM: Number(testDepthM) || 0,
-      soilBottomDepthM: Number(soilBottomDepthM) || 0,
+      soilBottomDepthM: soilBottomDepthM.trim() ? Number(soilBottomDepthM) : null,
       notes: notes.trim(),
       status: existing?.status ?? status,
       config: {
@@ -172,10 +190,10 @@ function TestSetupContent() {
         stepCount: sCount,
         volumePerStepL: sVol,
       },
-      unsaturatedSteps: existing?.unsaturatedSteps ?? [],
-      saturatedSteps: existing?.saturatedSteps ?? [],
-      minUnsaturatedMmh: existing?.minUnsaturatedMmh ?? null,
-      minSaturatedMmh: existing?.minSaturatedMmh ?? null,
+      unsaturatedSteps: dry.updatedSteps,
+      saturatedSteps: wet.updatedSteps,
+      minUnsaturatedMmh: dry.minMmh,
+      minSaturatedMmh: wet.minMmh,
       updatedAt: new Date().toISOString(),
     };
   };
@@ -195,15 +213,15 @@ function TestSetupContent() {
     router.push("/");
   };
 
+  if (isHydrated && (editId || cloneId) && (!source || (editId && cloneId))) return <div>{t.recordNotFound}<Button onClick={() => router.push("/records")}>{t.recordsArchive}</Button></div>;
+
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="setup-page max-w-4xl mx-auto space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-[#0F172A]">
-          {existing ? `Edit Setup: ${existing.testCode}` : t.technicalResume}
+          {existing ? `${t["Edit"]}: ${existing.testCode}` : t.technicalResume}
         </h1>
-        <p className="text-sm text-[#475569] mt-1">
-          Record mandatory site metadata, tube geometry, and water temperature before timing.
-        </p>
+        <p className="text-sm text-[#475569] mt-1">{t["Record mandatory site metadata, tube geometry, and water temperature before timing."]}</p>
       </div>
 
       {formError && (
@@ -213,6 +231,7 @@ function TestSetupContent() {
         </div>
       )}
 
+      {cloneId && <label className="block rounded-xl bg-amber-50 p-4 text-sm"><input type="checkbox" checked={cloneConfirmed} onChange={e => setCloneConfirmed(e.target.checked)} /> {t.confirmClone}</label>}
       <form onSubmit={handleProceed} className="space-y-6">
         {/* Step 1: Field Technical Resume */}
         <Card>
@@ -297,8 +316,7 @@ function TestSetupContent() {
                   <div className="text-xs font-bold text-[#0F172A]">
                     {t.gpsCoords}: Lat {gpsLat} | Long {gpsLng}
                   </div>
-                  <div className="text-xs text-[#475569]">
-                    Accuracy: {gpsAcc !== null ? `+/- ${gpsAcc} m` : "Manual entry"}
+                  <div className="text-xs text-[#475569]">{t["Accuracy:"]}{gpsAcc !== null ? `+/- ${gpsAcc} m` : t["Manual entry"]}
                   </div>
                 </div>
               </div>
@@ -311,7 +329,7 @@ function TestSetupContent() {
                   disabled={gpsLoading}
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${gpsLoading ? "animate-spin" : ""}`} />
-                  <span>{gpsLoading ? "Locking..." : t.refreshGps}</span>
+                  <span>{gpsLoading ? t["Locking..."] : t.refreshGps}</span>
                 </Button>
                 <Button
                   type="button"
@@ -332,7 +350,6 @@ function TestSetupContent() {
                 <input
                   type="number"
                   step="0.01"
-                  min="0"
                   required
                   value={testDepthM}
                   onChange={(e) => setTestDepthM(e.target.value)}
@@ -341,13 +358,11 @@ function TestSetupContent() {
               </div>
               <div>
                 <label className="block text-xs font-bold text-[#0F172A] mb-1">
-                  {t.soilBottomDepth} *
+                  {t.soilBottomDepth}
                 </label>
                 <input
                   type="number"
                   step="0.01"
-                  min="0"
-                  required
                   value={soilBottomDepthM}
                   onChange={(e) => setSoilBottomDepthM(e.target.value)}
                   className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm"
@@ -363,7 +378,7 @@ function TestSetupContent() {
                 rows={2}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Soil stratigraphy, moisture remarks..."
+                placeholder={t["Soil stratigraphy, moisture remarks..."]}
                 className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm"
               />
             </div>
@@ -385,7 +400,7 @@ function TestSetupContent() {
                   checked={useDefaultTube}
                   onChange={() => setUseDefaultTube(true)}
                 />
-                <span>{t.defaultTube} (Area: 0.06835 m2)</span>
+                <span>{t.defaultTube}(A = {computeTubeArea(0.1475).toFixed(5)} m2)</span>
               </label>
               <div className="flex flex-wrap items-center gap-3">
                 <label className="flex items-center gap-2 cursor-pointer text-sm font-medium">
@@ -403,8 +418,7 @@ function TestSetupContent() {
                   onChange={(e) => setCustomDiamMm(e.target.value)}
                   className="w-28 px-3 py-1.5 border border-[#CBD5E1] rounded-lg text-sm disabled:bg-[#F1F5F9]"
                 />
-                <span className="text-xs text-[#475569]">
-                  Radius: {activeRadiusM.toFixed(4)} m | Area:{" "}
+                <span className="text-xs text-[#475569]">{t["Radius:"]}{activeRadiusM.toFixed(4)} m | Area:{" "}
                   {activeAreaSqm.toFixed(5)} m2
                 </span>
               </div>
@@ -417,15 +431,14 @@ function TestSetupContent() {
                 </label>
                 <input
                   type="number"
-                  step="0.5"
+                  step="0.1"
+                  min="1" max="50" required
                   value={waterTempC}
                   onChange={(e) => setWaterTempC(e.target.value)}
                   className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm"
                 />
                 {!tempValid && (
-                  <p className="text-xs text-[#DC2626] mt-1">
-                    Must be between 1 C and 50 C.
-                  </p>
+                  <p className="text-xs text-[#DC2626] mt-1">{t["Must be between 1 C and 50 C."]}</p>
                 )}
               </div>
               <div className="bg-[#E0F2FE] border border-[#BAE6FD] rounded-lg p-3 flex flex-col justify-center">
@@ -433,7 +446,7 @@ function TestSetupContent() {
                   {t.viscosityRt}
                 </span>
                 <span className="text-xl font-bold text-[#0A4D94] tabular-nums">
-                  {tempValid ? `Rt = ${liveRt.toFixed(4)}` : "Invalid Temp"}
+                  {tempValid ? `Rt = ${liveRt.toFixed(4)}` : t["Invalid Temp"]}
                 </span>
               </div>
             </div>
@@ -466,7 +479,7 @@ function TestSetupContent() {
                 <span>{t.customSteps}:</span>
               </label>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-[#475569]">Steps:</span>
+                <span className="text-xs text-[#475569]">{t["Steps:"]}</span>
                 <input
                   type="number"
                   min={1}
@@ -476,7 +489,7 @@ function TestSetupContent() {
                   onChange={(e) => setStepCount(e.target.value)}
                   className="w-20 px-2.5 py-1.5 border border-[#CBD5E1] rounded-lg text-sm disabled:bg-[#F1F5F9]"
                 />
-                <span className="text-xs text-[#475569]">Liters/Step:</span>
+                <span className="text-xs text-[#475569]">{t["Liters/Step:"]}</span>
                 <input
                   type="number"
                   step="0.5"
@@ -497,9 +510,7 @@ function TestSetupContent() {
             type="button"
             variant="outline"
             onClick={() => setDiscardModalOpen(true)}
-          >
-            Cancel & Exit
-          </Button>
+          >{t["Cancel & Exit"]}</Button>
           <div className="flex flex-col gap-3">
             <Button
               type="button"
@@ -521,15 +532,13 @@ function TestSetupContent() {
       <Modal
         open={manualGpsOpen}
         onClose={() => setManualGpsOpen(false)}
-        title="Manual GPS Coordinate Entry"
+        title={t["Manual GPS Coordinate Entry"]}
       >
         <div className="space-y-4">
-          <p className="text-xs text-[#475569]">
-            GPS signal weak or unavailable (e.g., inside a deep test trench). Enter coordinates manually or retain last lock.
-          </p>
+          <p className="text-xs text-[#475569]">{t["GPS signal weak or unavailable (e.g., inside a deep test trench). Enter coordinates manually or retain last lock."]}</p>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold mb-1">Latitude</label>
+              <label className="block text-xs font-bold mb-1">{t["Latitude"]}</label>
               <input
                 type="text"
                 value={gpsLat}
@@ -541,7 +550,7 @@ function TestSetupContent() {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold mb-1">Longitude</label>
+              <label className="block text-xs font-bold mb-1">{t["Longitude"]}</label>
               <input
                 type="text"
                 value={gpsLng}
@@ -554,7 +563,7 @@ function TestSetupContent() {
             </div>
           </div>
           <div className="flex justify-end">
-            <Button onClick={() => setManualGpsOpen(false)}>Confirm Coordinates</Button>
+            <Button onClick={() => setManualGpsOpen(false)}>{t["Confirm Coordinates"]}</Button>
           </div>
         </div>
       </Modal>
@@ -563,19 +572,13 @@ function TestSetupContent() {
       <Modal
         open={discardModalOpen}
         onClose={() => setDiscardModalOpen(false)}
-        title="Discard Unsaved Setup?"
+        title={t["Discard Unsaved Setup?"]}
       >
         <div className="space-y-4">
-          <p className="text-sm text-[#334155]">
-            Are you sure you want to leave without saving this test setup?
-          </p>
+          <p className="text-sm text-[#334155]">{t["Are you sure you want to leave without saving this test setup?"]}</p>
           <div className="flex justify-end gap-3">
-            <Button variant="outline" onClick={() => setDiscardModalOpen(false)}>
-              Stay on Setup
-            </Button>
-            <Button variant="danger" onClick={() => router.push("/")}>
-              Discard & Return Home
-            </Button>
+            <Button variant="outline" onClick={() => setDiscardModalOpen(false)}>{t["Stay on Setup"]}</Button>
+            <Button variant="danger" onClick={() => router.push("/")}>{t["Discard & Return Home"]}</Button>
           </div>
         </div>
       </Modal>
@@ -584,8 +587,9 @@ function TestSetupContent() {
 }
 
 export default function TestSetupPage() {
+  const { t } = useShuidi();
   return (
-    <Suspense fallback={<div className="p-8 text-center">Loading setup...</div>}>
+    <Suspense fallback={<div className="p-8 text-center">{t["Loading setup..."]}</div>}>
       <TestSetupContent />
     </Suspense>
   );

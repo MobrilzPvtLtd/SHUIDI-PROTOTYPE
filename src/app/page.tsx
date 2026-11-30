@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   Plus,
   FileText,
@@ -14,17 +15,18 @@ import {
   Copy,
   Check,
   AlertCircle,
-  Droplets,
   Globe,
   Calendar,
 } from "lucide-react";
 import { useShuidi } from "@/context/ShuidiContext";
+import { BMC_BRANDING } from "@/lib/branding";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
+import { DEMO_MODE } from "@/lib/licensing";
 import { Badge } from "@/components/ui/Badge";
 
 export default function AndroidHomePage() {
-  const { records, t, lang, setLang, license, updateLicense, isHydrated } =
+  const { records, t, lang, setLang, license, activateLicense, simulateLicense, isHydrated } =
     useShuidi();
 
   const [keyInput, setKeyInput] = useState("");
@@ -34,15 +36,22 @@ export default function AndroidHomePage() {
   if (!isHydrated) {
     return (
       <div className="py-20 flex flex-col items-center justify-center text-center space-y-3">
-        <div className="w-14 h-14 rounded-2xl bg-[#0A4D94] text-white flex items-center justify-center shadow-md">
-          <Droplets className="w-8 h-8" />
+        <div className="w-16 h-16 rounded-2xl bg-white border border-[#CBD5E1] p-1.5 flex items-center justify-center shadow-md overflow-hidden">
+          <Image
+            src={BMC_BRANDING.logoPath}
+            alt={BMC_BRANDING.heading}
+            width={56}
+            height={64}
+            className="w-full h-full object-contain"
+            unoptimized
+          />
         </div>
         <div>
           <h1 className="text-xl font-bold text-[#0A4D94] tracking-wide">
             SHUIDI
           </h1>
           <p className="text-xs text-[#475569]">
-            BMC - Boscarina Mining Consulting
+            {BMC_BRANDING.firmName}
           </p>
         </div>
       </div>
@@ -59,31 +68,14 @@ export default function AndroidHomePage() {
     setTimeout(() => setCopiedId(false), 2000);
   };
 
-  const handleActivate = (e: React.FormEvent) => {
+  const handleActivate = async (e: React.FormEvent) => {
     e.preventDefault();
     setKeyErr(null);
-    const trimmed = keyInput.trim().toUpperCase();
-    if (!trimmed.startsWith("BMC-SHUIDI-")) {
-      setKeyErr(
-        lang === "EN"
-          ? "Invalid key. Must start with BMC-SHUIDI-."
-          : "Chiave non valida. Deve iniziare con BMC-SHUIDI-."
-      );
-      return;
-    }
-    updateLicense({
-      activationKey: trimmed,
-      status: "ACTIVE",
-    });
+    try { await activateLicense(keyInput);  }
+    catch (error) { setKeyErr(t[error instanceof Error ? error.message : "invalidKey"] || t.invalidKey); }
   };
 
-  const handleDemoUnlock = () => {
-    updateLicense({
-      activationKey: "BMC-SHUIDI-MIPA-PERPETUAL-8F29A1",
-      status: "ACTIVE",
-      firmName: "BMC - Boscarina Mining Consulting",
-    });
-  };
+  const handleDemoUnlock = () => simulateLicense("ACTIVE");
 
   // FIRST-LAUNCH GATE: Language Selection + BMC License Activation
   if (isUnlicensed) {
@@ -91,12 +83,19 @@ export default function AndroidHomePage() {
       <div className="space-y-4">
         <Card className="border-2 border-[#0A4D94]">
           <div className="bg-[#0A4D94] text-white text-center py-5 px-4">
-            <div className="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center mx-auto mb-2.5">
-              <Droplets className="w-7 h-7 text-white" />
+            <div className="w-16 h-16 rounded-2xl bg-white p-1.5 flex items-center justify-center mx-auto mb-2.5 shadow-sm overflow-hidden">
+              <Image
+                src={BMC_BRANDING.logoPath}
+                alt={BMC_BRANDING.heading}
+                width={56}
+                height={64}
+                className="w-full h-full object-contain"
+                unoptimized
+              />
             </div>
             <h1 className="text-xl font-bold tracking-wide">SHUIDI</h1>
             <p className="text-xs text-blue-100 mt-0.5">
-              BMC - Boscarina Mining Consulting
+              {BMC_BRANDING.firmName} - {BMC_BRANDING.professional}
             </p>
           </div>
 
@@ -140,9 +139,7 @@ export default function AndroidHomePage() {
 
               <div className="bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl p-3 flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <span className="text-[10px] font-bold uppercase text-[#475569] block">
-                    Android Device ID
-                  </span>
+                  <span className="text-[10px] font-bold uppercase text-[#475569] block">{t["Android Device ID"]}</span>
                   <code className="text-sm font-bold text-[#0A4D94]">
                     {license.deviceId}
                   </code>
@@ -182,7 +179,7 @@ export default function AndroidHomePage() {
                 </Button>
               </form>
 
-              <div className="pt-2 border-t border-[#E2E8F0] text-center">
+              {DEMO_MODE && <div className="pt-2 border-t border-[#E2E8F0] text-center">
                 <Button
                   type="button"
                   variant="ghost"
@@ -194,7 +191,7 @@ export default function AndroidHomePage() {
                     ? "Client Prototype Demo: Quick Unlock as BMC"
                     : "Demo Prototipo: Sblocco Rapido come BMC"}
                 </Button>
-              </div>
+              </div>}
             </div>
           </CardContent>
         </Card>
@@ -233,18 +230,14 @@ export default function AndroidHomePage() {
           <div className="flex items-start gap-2.5">
             <AlertTriangle className="w-5 h-5 text-[#D97706] shrink-0 mt-0.5" />
             <div className="min-w-0">
-              <h3 className="text-sm font-bold text-[#92400E]">
-                Unfinished Test: {draftTests[0].testCode}
+              <h3 className="text-sm font-bold text-[#92400E]">{t["Unfinished Test:"]}{draftTests[0].testCode}
               </h3>
-              <p className="text-xs text-[#92400E]">
-                Site: {draftTests[0].projectName}
+              <p className="text-xs text-[#92400E]">{t["Site:"]}{draftTests[0].projectName}
               </p>
             </div>
           </div>
           <Link href={`/test/run/${draftTests[0].id}`} className="block">
-            <Button variant="primary" size="sm" className="w-full">
-              Resume Draft Test
-            </Button>
+            <Button variant="primary" size="sm" className="w-full">{t["Resume Draft Test"]}</Button>
           </Link>
         </div>
       )}
@@ -257,10 +250,8 @@ export default function AndroidHomePage() {
           </h2>
           <Link
             href="/records"
-            className="text-xs font-semibold text-[#0A4D94] hover:underline"
-          >
-            View All &rarr;
-          </Link>
+            className="text-xs font-semibold text-[#0A4D94] hover:underline shrink-0 whitespace-nowrap"
+          >{t["View All &rarr;"]}</Link>
         </CardHeader>
 
         {records.length === 0 ? (
@@ -275,8 +266,8 @@ export default function AndroidHomePage() {
             {records.slice(0, 5).map((rec) => (
               <div key={rec.id} className="p-4 space-y-3">
                 {/* Row 1: Code + Status on left, Min Rate on right */}
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                     <span className="font-bold text-[#0A4D94] text-base whitespace-nowrap">
                       {rec.testCode}
                     </span>
@@ -285,14 +276,12 @@ export default function AndroidHomePage() {
                         rec.status === "COMPLETED" ? "success" : "warning"
                       }
                     >
-                      {rec.status}
+                      {rec.status === "COMPLETED" ? t.completedOnly : t.draftsOnly}
                     </Badge>
                   </div>
-                  <div className="text-right shrink-0">
-                    <span className="text-[10px] uppercase font-bold text-[#475569] block leading-none">
-                      Min Sat. Rate
-                    </span>
-                    <span className="text-sm font-bold text-[#16A34A] tabular-nums">
+                  <div className="text-right shrink-0 max-w-[52%]">
+                    <span className="text-[10px] uppercase font-bold text-[#475569] block leading-tight">{t["Min Sat. Rate"]}</span>
+                    <span className="text-sm font-bold text-[#16A34A] tabular-nums whitespace-nowrap">
                       {rec.minSaturatedMmh
                         ? `${rec.minSaturatedMmh.toFixed(2)} mm/h`
                         : "--"}
@@ -322,20 +311,20 @@ export default function AndroidHomePage() {
                   <Link href={`/records/${rec.id}`} className="block">
                     <Button variant="outline" size="sm" className="w-full">
                       <Eye className="w-3.5 h-3.5" />
-                      <span>Open</span>
+                      <span>{t["Open"]}</span>
                     </Button>
                   </Link>
                   {rec.status === "COMPLETED" ? (
                     <Link href={`/test/analytics/${rec.id}`} className="block">
                       <Button variant="primary" size="sm" className="w-full">
                         <FileText className="w-3.5 h-3.5" />
-                        <span>Report</span>
+                        <span>{t["Report"]}</span>
                       </Button>
                     </Link>
                   ) : (
                     <Link href={`/test/run/${rec.id}`} className="block">
                       <Button variant="secondary" size="sm" className="w-full">
-                        <span>Resume</span>
+                        <span>{t["Resume"]}</span>
                       </Button>
                     </Link>
                   )}
@@ -358,9 +347,7 @@ export default function AndroidHomePage() {
                 <h3 className="font-bold text-sm text-[#0F172A]">
                   {t.recordsArchive}
                 </h3>
-                <p className="text-xs text-[#475569]">
-                  Search, view, or export past field tests
-                </p>
+                <p className="text-xs text-[#475569]">{t["Search, view, or export past field tests"]}</p>
               </div>
             </CardContent>
           </Card>
@@ -376,9 +363,7 @@ export default function AndroidHomePage() {
                 <h3 className="font-bold text-sm text-[#0F172A]">
                   {t.helpManual} (EN / IT)
                 </h3>
-                <p className="text-xs text-[#475569]">
-                  Tube geometry, Rt formula & pit stopwatch guide
-                </p>
+                <p className="text-xs text-[#475569]">{t["Tube geometry, Rt formula & pit stopwatch guide"]}</p>
               </div>
             </CardContent>
           </Card>

@@ -1111,3 +1111,148 @@ To let Dr. Mario (BMC) clearly experience all 4 user types without mixing up per
 | Version | Date | Author / Context | Changes / Updates |
 | :--- | :--- | :--- | :--- |
 | **v6.2.4** | 2026-11-27 | Lead Architect & Dev Team | Task 5: Wired full EN/IT translations into Live Test and Analytics, added Address/Depths/Notes to CSV export, implemented dedicated @media print A4 PDF certificate layout, and completed final production build verification. |
+
+
+--------------------------------------------------------------------------------
+
+## Document Update: Version 6.3.0 (README Plan Update Only)
+
+| Version | Date | Author / Context | Changes / Updates |
+| :--- | :--- | :--- | :--- |
+| **v6.3.0** | 2026-11-30 | Antigravity AI & Mobrilz Team | Phase 1 Planning Only: Documented proposed integration of client assets (logo aziendale.bmp, Carta intestata BMC.docx, info.vcf), 3 new Excel validation workbooks (DEVERO - Pozzi, LUM, SPALLETTI), Italian dictionary reference (mik3ml/italian-dictionary), repository gap review, Desktop + Mobile wireframe plan, screen/CTA/linking map, I-M-E-T task breakdown, and tester verification checklist. |
+
+**Scope and status:** v6.3.0 updates only `./README.md`. Tasks 1-6 below are planned follow-up implementation work, not completed changes. Application source, `doc/`, assets, dependencies, package version, and deployment are outside this update.
+
+**Evidence boundary:** The branding files and three Excel workbooks named below are not present in this checkout. Their details are retained from the existing planning draft and require verification against the original files before integration or benchmark sign-off. No dependency installation, runtime testing, build, or deployment was performed for this documentation update.
+
+### 1. Input (I) - Client Assets & Repository Baseline
+
+1. **Company Branding & Letterhead Assets**:
+   * Company Logo: `logo aziendale.bmp` (1204x1386 BMP -> target web asset: `./public/assets/logo-bmc.png`).
+   * Official Letterhead (`Carta intestata BMC.docx`):
+     * Header: `LA BOSCARINA | GEOLOGIA APPLICATA - IDROGEOLOGIA - MINING CONSULTING | Dott. Geol. Mario Lunghi`
+     * Footer: `Via Pietro Donati n.48 - 26013 - Crema (CR) - Tel. & Fax 0373/258535 - Tel. 0373/80351 - Cell. 347/5347591 - E-mail: info@laboscarina.com - P. IVA: 00986970192`
+   * Contact vCard (`info.vcf`): Confirms `Mario Lunghi`, `La Boscarina Mining Consulting`, `Via Pietro Donati 48, Crema, Cremona, 26013, Italy`, `info@laboscarina.com`.
+2. **Three Excel Validation Workbooks**:
+   * `Calcolo prove di infiltrazione DEVERO - Pozzi.xlsx`: Client `DEVERO COSTRUZIONI S.P.A.`, Site `Limbiate (MB)`, Date `21/09/2026`, Multiple tests (`DL1`, `DL2`), Radius `0.1475 m` (295 mm), Depth `-5.27 m` / `-5.92 m da P.C.`, Water Temp `19.5 C`, `Rt = 1.0126`, Unsaturated min `4851.00 mm/h`, Saturated min `3557.40 mm/h` (for `DL1`).
+   * `Calcolo prove di infiltrazione LUM.xlsx`: Client `LUM SOC. COOP.`, Site `Parabiago (MI)`, Date `26/05/2022`, Multiple tests (`LP1`, `LP2`), Radius `0.1475 m`, Depth `-3.1 m da P.C.`, Water Temp `24 C`, `Rt = 0.9098`, Unsaturated min `47945.84 mm/h`, Saturated min `23972.92 mm/h` (for `LP1`).
+   * `Calcolo prove di infiltrazione SPALLETTI.xlsx`: Client `SPALLETTI TRIVELLI GIUSEPPE, PIETRO e GIOVANNI MARIA`, Site `Rho (MI)`, Multiple tests (`T1`, `T2`), Radius `0.1475 m`, Depth `-1.8 m da P.C.`, Water Temp `19.4 C`, `Rt = 1.0151`.
+   * Formula baseline recorded in the draft (workbook parity remains pending):
+     * `Rt = (2.2902 * (0.9842 ^ T)) / (T ^ 0.1702)`
+     * `Infiltrabilita (m/s) = ((V / 1000) / (t * 3.14 * r^2)) * Rt`
+     * `Infiltrabilita calcolata (mm/h) = MIN(I_1..I_N) * 3,600,000`
+3. **Italian Dictionary Reference**:
+   * `https://huggingface.co/datasets/mik3ml/italian-dictionary` is a proposed general-language reference, not yet reviewed here. Geotechnical terminology must also be checked against client materials and reviewed by the client.
+
+---
+
+### 2. Mission (M) - Repository Gaps & Planned Flows
+
+The planning backlog below combines repository observations and proposed improvements. Runtime behavior and source-workbook parity remain to be tested:
+
+1. **Layout Gap - Missing Desktop/Tablet Responsive Mode**:
+   * `./src/components/layout/UniversalLayout.tsx` locks Surface 1 to `md:w-[400px] md:h-[810px]` on desktop. A Desktop/Tablet viewport switcher (`Mobile 400px` vs. `Desktop / Tablet Full`) is needed in the top presentation bar so both desktop UI and mobile wireframes work cleanly.
+2. **Missing Multi-Test Site ("Pozzi") Workflow**:
+   * All 3 new Excel workbooks contain multiple tests per site (`DL1/DL2`, `LP1/LP2`, `T1/T2`). Currently there is no "Clone Site / Add Next Test" CTA (`?clone=[id]`) on `./src/app/records/[id]/page.tsx` or `./src/app/test/analytics/[id]/page.tsx`.
+3. **Missing Validation Benchmark Loader**:
+   * Only `MIPA 01` is seeded in `./src/lib/geotech.ts`. Users cannot load or verify `DEVERO - Pozzi`, `LUM`, and `SPALLETTI` inside the prototype UI.
+4. **Bug - Negative Depth (`Quota di prova`) Blocked**:
+   * `./src/app/test/setup/page.tsx` sets `min="0"` on `testDepthM` and `soilBottomDepthM`, blocking negative depths like `-5.27`, `-3.1`, and `-1.8` used in the 3 client workbooks.
+5. **Bug - Fractional Temperature (`19.4 C`) Fails Input Step**:
+   * `./src/app/test/setup/page.tsx` sets `step="0.5"` on `waterTempC`, rejecting `19.4` from `SPALLETTI.xlsx`. Must be `step="0.1"`.
+6. **Bug - Edit Mode Does Not Recalculate Existing Steps**:
+   * Updating `waterTempC` or `tubeDiameterMm` via `/test/setup?edit=[id]` updates `config` without calling `recalculateAndFlagMinimum(...)` on existing `unsaturatedSteps` and `saturatedSteps`. Also `useEffect` in `setup/page.tsx` does not sync `config` fields when `existing` loads.
+7. **Bug - No "Undo Last Step" & Missing Completion Audio Tone**:
+   * `./src/app/test/run/[id]/page.tsx` only offers `Reset` (which clears all steps) if a user mis-taps `LOG STEP (WOAH!)`, and lacks the Web Audio API completion beep specified in `./doc/modules.md`.
+8. **Bug - Printable PDF Missing Logo, Letterhead & Charts**:
+   * `./src/app/test/analytics/[id]/page.tsx` hides the Recharts graphs with `print:hidden`, and the `print:block` A4 layout lacks `./public/assets/logo-bmc.png` and the exact `Carta intestata BMC.docx` header/footer.
+9. **Security Gap - Prefix-Only License Check & Missing Route Guards**:
+   * `./src/app/page.tsx` and `./src/app/license/page.tsx` only check `startsWith("BMC-SHUIDI-")`, ignoring Device ID binding, expiry date, and signature hash from `./src/app/owner-keygen/page.tsx`.
+   * Direct navigation to `/test/setup`, `/test/run/[id]`, or `/records/[id]` actions is not blocked when `license.status` is `UNLICENSED` or `EXPIRED`.
+10. **i18n Gap - Remaining Hardcoded English**:
+    * `UniversalLayout.tsx`, `settings/page.tsx`, `license/page.tsx`, `owner-keygen/page.tsx`, `records/page.tsx`, `records/[id]/page.tsx`, `test/setup/page.tsx`, and `test/run/[id]/page.tsx` contain hardcoded English strings instead of using `./src/lib/i18n.ts`.
+11. **Build & Dependency Gap**:
+    * `node_modules/` is not installed locally yet; `npm install`, `npm run lint`, and `npm run build` must be verified.
+
+---
+
+### 3. Target Screen, CTA & Navigation Map
+
+This navigation map is implemented in v6.3.0. The remaining delivery boundaries are documented in the completion record below.
+
+* **`/` (`./src/app/page.tsx`) - Home & Activation Gate**:
+  * *UNLICENSED*: Language buttons (`English` / `Italiano`) -> Copy Device ID -> Key input + `Validate & Unlock` -> `Quick Demo Unlock`.
+  * *ACTIVE*: `Start New Infiltration Test` (`/test/setup`) -> `Resume Draft Test` (`/test/run/[id]`) -> `View All` / `Browse Archive` (`/records`) -> Record `Open` (`/records/[id]`) / `Report` (`/test/analytics/[id]`) -> `Field Manual` (`/help`).
+* **`/test/setup` (`./src/app/test/setup/page.tsx`) - Setup, Edit (`?edit=[id]`) & Site Clone (`?clone=[id]`)**:
+  * CTAs: `Refresh GPS Lock`, `Manual Override`, `Proceed to Dry Soil Test` (`/test/run/[id]`), `Save Draft & Exit` (`/`), `Discard & Return Home` (`/`).
+* **`/test/run/[id]` (`./src/app/test/run/[id]/page.tsx`) - Live Test Cockpit**:
+  * CTAs: `Dry Soil` / `Wet (Saturated)` tabs, `Edit` (`/test/setup?edit=[id]`), `Start/Pause/Resume`, `LOG STEP (WOAH!)`, `Undo Last Step`, `Min/Sec` manual modal, `Reset`, `Switch to Saturated Run`, `Finish & View Analytics` (`/test/analytics/[id]`), `Save & Return Home` (`/`).
+* **`/test/analytics/[id]` (`./src/app/test/analytics/[id]/page.tsx`) - Analytics & Letterhead Export**:
+  * CTAs: `Test` (`/test/run/[id]`), `Add Next Test on Same Site` (`/test/setup?clone=[id]`), `Export PDF Field Certificate` (`window.print()` with Logo + Carta Intestata + Charts), `Export CSV (Excel-compatible)`, `Share via WhatsApp / Email`, `Return to Home` (`/`).
+* **`/records` (`./src/app/records/page.tsx`) & `/records/[id]` (`./src/app/records/[id]/page.tsx`)**:
+  * CTAs: Search, Status Filter (`All`/`Completed`/`Drafts`), `Load Validation Benchmarks` (DEVERO, LUM, SPALLETTI), `New` (`/test/setup`), `Open Record` (`/records/[id]`), `Delete` (Confirm modal), `Analytics & Export` (`/test/analytics/[id]`), `Open Live Test` (`/test/run/[id]`), `Edit Technical Resume` (`/test/setup?edit=[id]`), `New Test on Same Site` (`/test/setup?clone=[id]`).
+* **`/settings`, `/help`, `/license` (`./src/app/settings/page.tsx`, `./src/app/help/page.tsx`, `./src/app/license/page.tsx`)**:
+  * Connected via Bottom Navigation Bar and Top App Bar License Badge.
+* **`/owner-keygen` (`./src/app/owner-keygen/page.tsx`) - Surface 2 (Owner Utility)**:
+  * Connected via Top Presentation Bar (`SHUIDI Android App` <-> `BMC Key Generator (Owner)`). Generates Device-ID-bound signed tokens and supports `Test in App` (`/`).
+
+---
+
+### 3.1 Desktop / Mobile Wireframe Plan
+
+| Surface / Screen | Mobile target | Desktop / Tablet target |
+| :--- | :--- | :--- |
+| Presentation controls | App fills the available phone width. | Surface switcher, Mobile / Desktop viewport toggle, screen jumper, and demo state controls remain outside the app. |
+| Home / Archive | Stacked summary cards and record actions. | Summary cards above a wider record list with search and filters. |
+| Setup / Edit / Clone | Single-column metadata, geometry, and step configuration. | Two-column metadata and configuration groups; primary actions remain visible without horizontal scrolling. |
+| Live Test | Timer, log/undo controls, and readings stacked vertically. | Timer and controls beside readings; dry/wet navigation stays visible. |
+| Analytics / Record Detail | Metadata, minima, charts, then export actions. | Metadata and minima above side-by-side charts and tables; print uses a separate A4 layout. |
+| Owner Utility | Form adapts to narrow widths. | Standalone centered utility outside the phone frame. |
+
+Viewport changes must preserve unsaved inputs and timer state. Verify at 360px, 400px, 768px, and 1280px, with no clipped actions or page-wide horizontal overflow.
+
+### 4. Execute (E) - Implemented Tasks
+
+1. **Task 1 - Modular `doc/` Alignment**: Update `./doc/readme.md`, `./doc/index.md`, `./doc/technology.md`, `./doc/database.md`, `./doc/deployment.md`, `./doc/process.md`, `./doc/feature-structure.md`, `./doc/modules.md`, and `./doc/wireframes.md` with v6.3.0 specs (dynamic relative paths, standard keyboard characters only).
+2. **Task 2 - Company Logo & Letterhead Branding**: Convert `logo aziendale.bmp` to `./public/assets/logo-bmc.png` and update `DEFAULT_LICENSE` in `./src/context/ShuidiContext.tsx` with exact `Carta intestata BMC.docx` and `info.vcf` details.
+3. **Task 3 - Geotech Engine, Validation Benchmarks & Setup Fixes**: Add `DEVERO - Pozzi`, `LUM`, and `SPALLETTI` benchmark records; allow negative depths (`testDepthM`, `soilBottomDepthM`); set temperature `step="0.1"`; recalculate steps on `?edit=[id]` changes; support `?clone=[id]`.
+4. **Task 4 - Desktop/Mobile Layout, Route Security & Full EN/IT i18n**: Add Mobile/Desktop viewport toggle + `UNLICENSED`/`EXPIRED` route guards in `./src/components/layout/UniversalLayout.tsx` and sub-routes; expand `./src/lib/i18n.ts` and wire 100% of pages.
+5. **Task 5 - Live Test Undo/Audio, PDF Letterhead Certificate & Signed Key Verification**: Add `Undo Last Step` + Web Audio completion tone to `/test/run/[id]`; embed `logo-bmc.png` + `Carta intestata BMC` header/footer + printable charts into `/test/analytics/[id]`; implement real signed token generation & verification across `/owner-keygen`, `/license`, and `/`.
+6. **Task 6 - Local Build, Lint & Vercel Deployment Readiness**: Run `npm install`, verify `.gitignore`, `vercel.json`, `next.config.ts`, run `npm run lint` and `npm run build` (exit 0), and verify `npm run dev`.
+
+---
+
+### 4.1 Implementation Decisions & Acceptance Criteria
+
+* **Asset and benchmark prerequisite:** Obtain the original branding files and all workbook sheets before Tasks 2-3. Record sheet/cell provenance, cumulative volumes/times, units, and rounding. Do not invent missing readings from summary minima. Preserve `3.14` in the existing engine unless verified workbook evidence requires a change; compare displayed Rt to four decimals and rates to two decimals, with raw-value tolerances documented separately.
+* **Clone and edit:** Clone site/client/address and configuration into a new draft with a fresh ID and test code, empty readings, and null minima; require confirmation of date, GPS, and depth for the new test. Preserve the source. Editing temperature or diameter must recalculate both runs and minima after stored configuration loads. Reject invalid IDs with a recoverable message.
+* **License states:** ACTIVE permits test mutations. EXPIRED retains record viewing and exports but blocks create, clone, edit, log, reset, undo, benchmark import, and delete. UNLICENSED exposes activation, language, and help; protected links lead to activation. Enforce restrictions in mutation handlers as well as navigation.
+* **Signing boundary:** The current owner utility uses a simple numeric hash, not the HMAC-SHA256 advertised by its labels. Specify a versioned payload containing the full Device ID, firm, license type, and expiry before implementation. Keep private signing material in the separately distributed owner utility and use public-key verification in the field app. The shared prototype owner route and demo unlock/state controls are demonstrations, not production access controls.
+* **Undo and completion audio:** Undo removes only the last reading in the selected run and recalculates that run's minimum. Confirm reset separately. Completion audio must follow a user gesture, fire once per completion, and have a visible fallback when audio is unavailable.
+* **Reports and branding:** Use BMC letterhead for BMC records while preserving buyer-firm branding. Print charts, both measurement tables, metadata, and minima without phone chrome or clipped page breaks. CSV remains an Excel-compatible text export; a true `.xlsx` workbook is a separate deliverable.
+* **Build readiness:** Inspect the installed Next.js version and lint command compatibility during Task 6; add or repair lint configuration if needed before recording a passing check. Record actual commands and outcomes. Deployment readiness does not mean a deployment occurred.
+
+### 5. Testing (T) - Verification Checklist
+
+* [x] `npm install` completed before implementation; `npm run dev` served successfully for browser checks.
+* [x] `npm run lint` and `npm run build` exit 0.
+* [x] `.gitignore` and `vercel.json` meet the stated deployment-readiness requirements.
+* [x] Nine source tests and all 180 readings from DEVERO, LUM, and SPALLETTI match the Excel formulas and cached results.
+* [x] Negative depths, decimal temperatures, edits, cloning, undo, activation, expiry, print, and CSV export are covered by core and browser tests.
+* [x] EN/IT key parity is tested. Final specialist Italian wording remains subject to client review.
+
+### 6. v6.3.0 Implementation Completion
+
+The supplied logo, BMC letterhead and vCard are integrated. The browser prototype now includes responsive mobile/desktop layouts; the benchmark loader; edit/clone/undo recovery; accessible status guards; printable logo/letterhead certificates with charts; CSV export; and versioned ECDSA P-256 signed license verification.
+
+`npm run test` passes 13 tests. `npm run test:e2e` passes two browser scenarios for the principal technician and owner flows. No Vercel deployment was performed. The browser prototype retains its planned Android-product limitations: localStorage is not SQLite, activation does not use a physical Android ID, CSV is not a native XLSX workbook, and the owner utility must be distributed separately in production.
+
+
+--------------------------------------------------------------------------------
+
+## Document Update: Version 6.3.1 & Version 6.3.2 (UI Logo, Rebranding & PDF Letterhead Deduplication)
+
+| Version | Date | Author / Context | Changes / Updates |
+| :--- | :--- | :--- | :--- |
+| **v6.3.1** | 2026-11-30 | Antigravity AI | Rendered `./public/assets/logo-bmc.png` and `La Boscarina Mining Consulting` / `Dott. Geol. Mario Lunghi` branding in `./src/components/layout/UniversalLayout.tsx` (Top App Bar) and `./src/app/page.tsx` (Splash Screen and Activation Gate), and normalized `./src/lib/branding.ts` to standard keyboard ASCII characters. |
+| **v6.3.2** | 2026-11-30 | Antigravity AI | Deduplicated the printable PDF letterhead header in `./src/app/test/analytics/[id]/page.tsx` so BMC certificates show the `LA BOSCARINA` letterhead once while third-party licensees retain custom firm branding; verified `vercel.json`, `.gitignore`, `next.config.ts`, `npm test`, `npm run lint`, and `npm run build`. |

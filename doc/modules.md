@@ -1,27 +1,26 @@
-# Deep-Dive Module Specifications
+# SHUIDI v6.3.0 - Module Specifications
 
-## Module 1: Geotechnical Calculation Engine
-Implements the verified closed-form equations from BHC:
-* Rt Formula: Rt = (2.2902 * (0.9842 ^ T)) / (T ^ 0.1702)
-* Area: A = pi * r^2
-* Percolation Velocity: I_i = ((V_i / 1000) / (t_i * pi * r^2)) * Rt
-* Rate: Infiltrabilita (mm/h) = MIN(I_1 ... I_N) * 3,600,000
+## Calculation and benchmarks
 
-## Module 2: The Pit 'Woah' Stopwatch
-* Operates with millisecond precision.
-* Glove-friendly single-tap button (minimum 80px height).
-* Records cumulative time and derives step interval lap time.
-* Manual override modal for manual minutes and seconds correction.
+[geotech.ts](../src/lib/geotech.ts) uses the workbook constant `3.14`, not Math.PI:
 
-## Module 3: Alert Flag System
-* Monitors step count.
-* Upon committing the final step (default 10), triggers an audible tone and persistent visual banner: 'Alert: All Steps Completed - Test Run Finalized'.
-* Locks active timer to prevent corrupted data logging.
+- `Rt = (2.2902 * 0.9842^T) / T^0.1702`
+- `area = 3.14 * r^2`
+- `m/s = ((V / 1000) / (t * area)) * Rt`
+- `mm/h = m/s * 3600000`; the minimum is computed separately for each run.
 
-## Module 4: Reporting and Export Engine
-* PDF Generator: Creates formal A4 vector certificates with BHC branding, client details, GPS map pin, tables, and embedded graphs.
-* Excel Generator: Generates native .xlsx workbooks with live formulas matching BHC's original Chiuduno template.
+Temperature input accepts 0.1 C increments in the range 1-50 C. Negative depths are valid. Tests compare Rt and every source m/s value within 1e-12, and minima within 1e-6 mm/h. Display rounding is four decimal places for Rt and two for rates. [benchmarks.ts](../src/lib/benchmarks.ts) loads all nine verified source tests.
 
-## Module 5: Commercial Node-Locked Licensing
-* BHC License Generator uses HMAC-SHA256 with a secret salt to sign the target device Hardware ID and expiration timestamp.
-* The application verifies the signature offline without contacting any external licensing server.
+## Timing and recovery
+
+The timer derives elapsed time from a monotonic clock while running. Recorded cumulative times survive navigation; reopening a run starts paused at its last reading. Switching tabs pauses the clock. Undo removes the selected run's last reading, recomputes its minimum, and returns the record to DRAFT. Reset requires confirmation and affects only the selected run. Completion plays a short Web Audio tone from the recording gesture and always shows a visual banner/modal, including when audio is unavailable.
+
+## Reports
+
+Analytics offers interactive Recharts graphs and CSV export. Browser print generates an A4 certificate with the BMC logo/letterhead for BMC profiles, or buyer-firm branding otherwise. Two fixed SVG charts render independently of hidden Recharts container dimensions. Tables retain all readings, with repeated headers and protected row breaks. CSV includes metadata, configuration, both runs, and minima; quotes and line breaks are escaped. CSV is not a native XLSX workbook. Sharing sends a summary, not a PDF attachment.
+
+## Licensing
+
+[licensing.ts](../src/lib/licensing.ts) signs versioned payloads using ECDSA P-256/SHA-256. Payloads include full Device ID, firm, license type, and nullable expiry. Annual licenses remain valid through the expiry date in UTC. Invalid signatures, invalid dates, malformed tokens, and mismatched devices fail verification. Expiry is checked on hydration and while the app is open.
+
+Private keys are supplied only to the owner utility in memory. The field application uses a configured public key. Development/demo signing can create a temporary key pair; its public key is scoped to the browser session. Demo state controls are disabled in production unless explicitly enabled. A shared browser prototype is not a tamper-proof Android licensing boundary; the owner utility must be distributed separately for production use.

@@ -1,27 +1,21 @@
-# Project Background and Client Profile
+# SHUIDI v6.3.0 - Project and Client
 
-## Client Entity
-* Organization: BHC - Boscarina Hydro Consulting
-* Principal: Dr. Mario Lunghi (info@laboscarina.com)
-* Location: Crema (CR), Italy
-* Field: Geotechnical and mining consulting, environmental hydrology
+Client: Dr. Mario Lunghi, La Boscarina Mining Consulting (BMC), Crema, Italy; info@laboscarina.com.
 
-## Project Title
-SHUIDI (Water Drop) - Soil Infiltration and Percolation Testing Standalone Android Application with Commercial Node-Locked Licensing System for Third-Party Resale.
+SHUIDI records field metadata, cumulative water infiltration readings, separate dry/wet runs, minimum rates, and printable reports. Two surfaces are demonstrated: the technician/buyer application and the owner license utility.
 
-## Core Problem Statement
-Geotechnical field technicians traditionally record field infiltration tests manually on paper logs with wrist stopwatches before entering data into desktop Excel sheets. This introduces:
-1. Significant latency between field tests and office sizing calculations.
-2. Transcription errors in water volume, temperature correction, and cumulative elapsed time.
-3. Lack of on-site verification curves for municipal or engineering inspectors.
-4. Vulnerability to intellectual property loss when sharing spreadsheets with third-party labs.
+## Client source integration
 
-## Solution Vision
-A rugged, offline-first mobile application (SHUIDI) running on Android tablets and smartphones that automates:
-* Field technical data resume with GPS capture.
-* Exact temperature-viscosity percolation calculations.
-* Dual unsaturated and saturated test workflows.
-* Real-time identification of the governing minimum design rate.
-* Interactive graphical curves.
-* One-tap bilingual PDF field certificates and native XLSX exports.
-* Offline node-locked licensing allowing BHC to commercialize and vend software seats safely.
+The original files were located using the recent Antigravity session outputs and verified directly:
+
+- `logo aziendale.bmp`: converted to [logo-bmc.png](../public/assets/logo-bmc.png), preserving 1204 x 1386 dimensions.
+- `Carta intestata BMC.docx` and `info.vcf`: transcribed into [branding.ts](../src/lib/branding.ts).
+- DEVERO - Pozzi: DL1 and DL2.
+- LUM: LP1, LP2, and LP3.
+- SPALLETTI: T1, T2, T3, and T4.
+
+The [benchmark data](../src/lib/benchmark-data.json) records workbook hashes, cell provenance, and all 180 readings. SPALLETTI's Excel date resolves to 2026-10-07. LP3's positive depth of 3.2 m is preserved as supplied. Missing address, GPS, and soil-bottom depth are not invented.
+
+## Delivery boundary
+
+This is a browser prototype with local data. Android hardware identity, SQLite, packaged offline app delivery, genuine XLSX generation, and separate distribution of the owner utility remain mobile-product work. General Italian UI translations are included; final specialist terminology review remains with the client.

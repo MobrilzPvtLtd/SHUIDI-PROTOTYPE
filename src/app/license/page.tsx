@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 
 export default function LicensePage() {
-  const { license, updateLicense, t } = useShuidi();
+  const { license, activateLicense, t } = useShuidi();
 
   const [inputKey, setInputKey] = useState(license.activationKey);
   const [activationMsg, setActivationMsg] = useState<string | null>(null);
@@ -21,27 +21,11 @@ export default function LicensePage() {
     setTimeout(() => setCopiedId(false), 2000);
   };
 
-  const handleActivate = (e: React.FormEvent) => {
+  const handleActivate = async (e: React.FormEvent) => {
     e.preventDefault();
     setActivationErr(null);
-    setActivationMsg(null);
-
-    const trimmed = inputKey.trim().toUpperCase();
-    if (!trimmed.startsWith("BMC-SHUIDI-")) {
-      setActivationErr(
-        "Invalid cryptographic token. Key must begin with BMC-SHUIDI-."
-      );
-      return;
-    }
-
-    updateLicense({
-      activationKey: trimmed,
-      status: "ACTIVE",
-      firmName: trimmed.includes("SUBALPINO")
-        ? "Studio Geologico Subalpino S.r.l."
-        : license.firmName,
-    });
-    setActivationMsg("SHUIDI Software unlocked for this device.");
+    try { await activateLicense(inputKey); setActivationMsg(t.activated); }
+    catch (error) { setActivationErr(t[error instanceof Error ? error.message : "invalidKey"] || t.invalidKey); }
   };
 
   return (
@@ -59,12 +43,12 @@ export default function LicensePage() {
               {t.licenseManager}
             </h2>
           </div>
-          {license.status === "ACTIVE" && <Badge variant="success">ACTIVE</Badge>}
+          {license.status === "ACTIVE" && <Badge variant="success">{t["ACTIVE"]}</Badge>}
           {license.status === "EXPIRED" && (
-            <Badge variant="warning">READ-ONLY</Badge>
+            <Badge variant="warning">{t["READ-ONLY"]}</Badge>
           )}
           {license.status === "UNLICENSED" && (
-            <Badge variant="danger">LOCKED</Badge>
+            <Badge variant="danger">{t["LOCKED"]}</Badge>
           )}
         </CardHeader>
         <CardContent className="space-y-4">
@@ -93,11 +77,11 @@ export default function LicensePage() {
 
           <div className="border-t border-[#E2E8F0] pt-3 text-xs text-[#475569] space-y-1">
             <p>
-              <strong>Licensed Firm:</strong> {license.firmName}
+              <strong>{t["Licensed Firm:"]}</strong> {license.firmName}
             </p>
             <p>
-              <strong>Type:</strong> {license.licenseType} |{" "}
-              <strong>Expiry:</strong> {license.expiryDate}
+              <strong>{t["Type:"]}</strong> {license.licenseType === "ANNUAL" ? t["Annual Commercial (1-Year)"] : t["Perpetual Lifetime"]} |{" "}
+              <strong>{t["Expiry:"]}</strong> {license.expiryDate}
             </p>
           </div>
 

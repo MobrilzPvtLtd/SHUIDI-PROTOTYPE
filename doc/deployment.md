@@ -1,17 +1,17 @@
-# Deployment and Build Configuration
+# SHUIDI v6.3.0 - Build and Deployment
 
-## Prototype Web Deployment (Vercel)
-The interactive prototype is designed for automated deployment on Vercel.
+Use Node.js 22 (validated locally) and npm. Install with `npm install`, then run `npm run test`, `npm run lint`, and `npm run build`. Start local development using `npm run dev`; serve a production build with `npm start`.
 
-### Vercel Configuration File (vercel.json)
+[vercel.json](../vercel.json) specifies Next.js, `npm install`, and `npm run build`. [next.config.ts](../next.config.ts) retains the standard Next.js build. Dependencies, build output, environment files, owner private keys, and browser test artifacts are ignored. This update prepares the repository; it does not deploy it.
 
+## Owner signing setup
 
-### Build Requirements
-1. Node.js version 18.x or 20.x
-2. npm run build must complete with exit code 0 and zero TypeScript/lint errors
-3. Standalone Next.js output configured in next.config.mjs
+```sh
+node scripts/create-license-keys.mjs /secure/path/owner.private.jwk
+```
 
-## Production Mobile Application Build
-* Toolchain: Flutter SDK 3.24+ / Android SDK 34
-* Build Command: flutter build apk --release --split-per-abi
-* Output: Signed release APK ready for sideloading on rugged field tablets or distribution via private Google Play internal track
+This creates a private JWK with owner-only permissions and prints the public JWK as `NEXT_PUBLIC_LICENSE_PUBLIC_KEY`. Configure that public value before building. Never put the private key in a `NEXT_PUBLIC_` variable, source control, or the technician bundle. Supply it to the owner utility only on the owner-controlled machine. Production distribution must isolate that utility from the field app.
+
+Development enables presentation simulations automatically. A deliberately hosted demo can set `NEXT_PUBLIC_SHUIDI_DEMO=true` before building. With that variable unset in production, quick unlock and license-state simulation are disabled. Demo keys are temporary and scoped to a browser session. Production requires the configured public key and its matching private signing key.
+
+The web prototype does not produce an Android APK or native XLSX files. Android packaging, native device identity, and offline storage are a separate delivery stage.

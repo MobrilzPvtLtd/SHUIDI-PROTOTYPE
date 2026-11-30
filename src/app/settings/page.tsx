@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 
 export default function SettingsPage() {
   const {
+    t,
     lang,
     setLang,
     defaultDiameterMm,
@@ -40,27 +41,19 @@ export default function SettingsPage() {
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#0F172A]">
-          App Settings & Firm Profile
-        </h1>
-        <p className="text-sm text-[#475569] mt-1">
-          Configure language preferences, default tube geometry, and licensee PDF header branding.
-        </p>
+        <h1 className="text-2xl font-bold text-[#0F172A]">{t["App Settings & Firm Profile"]}</h1>
+        <p className="text-sm text-[#475569] mt-1">{t["Configure language preferences, default tube geometry, and licensee PDF header branding."]}</p>
       </div>
 
       <form onSubmit={handleSave} className="space-y-6">
         <Card>
           <CardHeader className="flex items-center gap-2">
             <Globe className="w-5 h-5 text-[#0A4D94]" />
-            <h2 className="text-base font-bold text-[#0F172A]">
-              Language & Default Equipment
-            </h2>
+            <h2 className="text-base font-bold text-[#0F172A]">{t["Language & Default Equipment"]}</h2>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
-              <label className="block text-sm font-semibold text-[#0F172A] mb-2">
-                Active Interface & Report Language
-              </label>
+              <label className="block text-sm font-semibold text-[#0F172A] mb-2">{t["Active Interface & Report Language"]}</label>
               <div className="flex gap-3">
                 <Button
                   type="button"
@@ -80,9 +73,7 @@ export default function SettingsPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-[#0F172A] mb-1">
-                Default Infiltrometer Internal Diameter (mm)
-              </label>
+              <label className="block text-sm font-semibold text-[#0F172A] mb-1">{t["Default Infiltrometer Internal Diameter (mm)"]}</label>
               <input
                 type="number"
                 min={10}
@@ -91,9 +82,7 @@ export default function SettingsPage() {
                 onChange={(e) => setDiam(e.target.value)}
                 className="w-full px-3 py-2 border border-[#CBD5E1] rounded-xl text-sm"
               />
-              <p className="text-xs text-[#475569] mt-1">
-                Standard BHC tube is 295 mm (radius 0.1475 m).
-              </p>
+              <p className="text-xs text-[#475569] mt-1">{t["Standard BHC tube is 295 mm (radius 0.1475 m)."]}</p>
             </div>
           </CardContent>
         </Card>
@@ -101,15 +90,11 @@ export default function SettingsPage() {
         <Card>
           <CardHeader className="flex items-center gap-2">
             <Building2 className="w-5 h-5 text-[#0A4D94]" />
-            <h2 className="text-base font-bold text-[#0F172A]">
-              Licensee Firm Branding (Printed on PDF Certificates)
-            </h2>
+            <h2 className="text-base font-bold text-[#0F172A]">{t["Licensee Firm Branding (Printed on PDF Certificates)"]}</h2>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
-              <label className="block text-sm font-semibold text-[#0F172A] mb-1">
-                Company / Laboratory Name
-              </label>
+              <label className="block text-sm font-semibold text-[#0F172A] mb-1">{t["Company / Laboratory Name"]}</label>
               <input
                 type="text"
                 value={firmName}
@@ -120,9 +105,7 @@ export default function SettingsPage() {
 
             <div className="grid grid-cols-1 gap-4">
               <div>
-                <label className="block text-sm font-semibold text-[#0F172A] mb-1">
-                  Tax ID / P.IVA (UX Recommendation)
-                </label>
+                <label className="block text-sm font-semibold text-[#0F172A] mb-1">{t["Tax ID / P.IVA (UX Recommendation)"]}</label>
                 <input
                   type="text"
                   value={taxId}
@@ -131,9 +114,7 @@ export default function SettingsPage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold text-[#0F172A] mb-1">
-                  Engineer Accreditation (UX Recommendation)
-                </label>
+                <label className="block text-sm font-semibold text-[#0F172A] mb-1">{t["Engineer Accreditation (UX Recommendation)"]}</label>
                 <input
                   type="text"
                   value={accreditation}
@@ -148,15 +129,13 @@ export default function SettingsPage() {
         <div className="flex items-center justify-between gap-4">
           {savedToast ? (
             <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#16A34A]">
-              <Check className="w-4 h-4" />
-              Settings saved locally.
-            </span>
+              <Check className="w-4 h-4" />{t["Settings saved locally."]}</span>
           ) : (
             <span />
           )}
           <Button type="submit" variant="primary" size="lg">
             <Settings className="w-4 h-4" />
-            <span>Save Settings</span>
+            <span>{t["Save Settings"]}</span>
           </Button>
         </div>
       </form>

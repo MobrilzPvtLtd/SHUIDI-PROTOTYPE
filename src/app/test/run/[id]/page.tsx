@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, use } from "react";
+import React, { useState, useEffect, useRef, use } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -31,12 +31,15 @@ export default function LiveTestRunPage({
 }) {
   const { id } = use(params);
   const router = useRouter();
-  const { getRecordById, addOrUpdateRecord, t, isHydrated } = useShuidi();
+  const { getRecordById, addOrUpdateRecord, t, isHydrated, canMutate } = useShuidi();
 
   const record = getRecordById(id);
 
   const [activeTab, setActiveTab] = useState<TestCondition>("UNSATURATED");
   const [elapsedMs, setElapsedMs] = useState(0);
+  const restored = useRef("");
+  const elapsedRef = useRef(0);
+  useEffect(() => { elapsedRef.current = elapsedMs; }, [elapsedMs]);
   const [running, setRunning] = useState(false);
 
   const [alertModalOpen, setAlertModalOpen] = useState(false);
@@ -47,24 +50,35 @@ export default function LiveTestRunPage({
   const [manualErr, setManualErr] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!running) return;
+    const key = `${id}:${activeTab}`;
+    if (record && restored.current !== key) {
+      const steps = activeTab === "UNSATURATED" ? record.unsaturatedSteps : record.saturatedSteps;
+      setElapsedMs((steps.at(-1)?.cumulativeTimeSec ?? 0) * 1000);
+      restored.current = key;
+    }
+  }, [record, id, activeTab]);
+
+  useEffect(() => {
+    if (!running || !canMutate) return;
+    const startedAt = performance.now();
+    const initial = elapsedRef.current;
     const interval = setInterval(() => {
-      setElapsedMs((prev) => prev + 100);
+      setElapsedMs(initial + performance.now() - startedAt);
     }, 100);
     return () => clearInterval(interval);
-  }, [running]);
+  }, [running, canMutate]);
 
   if (!isHydrated) {
-    return <div className="p-8 text-center text-sm">Loading test cockpit...</div>;
+    return <div className="p-8 text-center text-sm">{t["Loading test cockpit..."]}</div>;
   }
 
   if (!record) {
     return (
       <Card>
         <CardContent className="text-center space-y-4 py-10">
-          <p className="font-bold text-[#0F172A]">Test record not found.</p>
+          <p className="font-bold text-[#0F172A]">{t["Test record not found."]}</p>
           <Link href="/">
-            <Button variant="primary">Return Home</Button>
+            <Button variant="primary">{t["Return Home"]}</Button>
           </Link>
         </CardContent>
       </Card>
@@ -92,6 +106,7 @@ export default function LiveTestRunPage({
   };
 
   const commitStepTime = (cumulSec: number) => {
+    if (!canMutate || isCompleted) return;
     const lastSec =
       currentSteps.length > 0
         ? currentSteps[currentSteps.length - 1].cumulativeTimeSec
@@ -143,11 +158,39 @@ export default function LiveTestRunPage({
     if (updatedSteps.length >= totalRequired) {
       setRunning(false);
       setAlertModalOpen(true);
+      void completionTone();
     }
   };
 
+  const completionTone = async () => {
+    try {
+      const audio = new AudioContext();
+      await audio.resume();
+      const oscillator = audio.createOscillator();
+      const gain = audio.createGain();
+      oscillator.frequency.value = 880;
+      gain.gain.value = 0.12;
+      oscillator.connect(gain); gain.connect(audio.destination);
+      oscillator.start(); oscillator.stop(audio.currentTime + 0.3);
+      oscillator.onended = () => { void audio.close(); };
+    } catch { /* Completion banner and modal remain the visual fallback. */ }
+  };
+  const handleUndo = () => {
+    if (!canMutate || !currentSteps.length) return;
+    setRunning(false);
+    const result = recalculateAndFlagMinimum(currentSteps.slice(0, -1), record.config.tubeRadiusM, record.config.viscosityRt);
+    setElapsedMs((result.updatedSteps.at(-1)?.cumulativeTimeSec ?? 0) * 1000);
+    addOrUpdateRecord({ ...record,
+      unsaturatedSteps: activeTab === "UNSATURATED" ? result.updatedSteps : record.unsaturatedSteps,
+      saturatedSteps: activeTab === "SATURATED" ? result.updatedSteps : record.saturatedSteps,
+      minUnsaturatedMmh: activeTab === "UNSATURATED" ? result.minMmh : record.minUnsaturatedMmh,
+      minSaturatedMmh: activeTab === "SATURATED" ? result.minMmh : record.minSaturatedMmh,
+      status: "DRAFT", updatedAt: new Date().toISOString(),
+    });
+  };
+
   const handleWoahTap = () => {
-    if (isCompleted) return;
+    if (!canMutate || isCompleted) return;
     if (!running && elapsedMs === 0) {
       setRunning(true);
       return;
@@ -167,25 +210,27 @@ export default function LiveTestRunPage({
         ? currentSteps[currentSteps.length - 1].cumulativeTimeSec
         : 0;
 
-    if (total <= 0) {
-      setManualErr("Cumulative time must be greater than 0 seconds.");
+    if (!Number.isInteger(m) || !Number.isInteger(s) || m < 0 || s < 0 || s > 59 || total <= 0) {
+      setManualErr(t["Cumulative time must be greater than 0 seconds."]);
       return;
     }
     if (total <= lastSec) {
       setManualErr(
-        `Step ${nextStepNum} (${total}s) must be > Step ${
+        `${t["Step"]} ${nextStepNum} (${total}s) > ${t["Step"]} ${
           nextStepNum - 1
         } (${lastSec}s).`
       );
       return;
     }
 
+    setRunning(false);
     setElapsedMs(total * 1000);
     commitStepTime(total);
     setManualModalOpen(false);
   };
 
   const handleConfirmReset = () => {
+    if (!canMutate) return;
     setRunning(false);
     setElapsedMs(0);
     const updatedRec = {
@@ -205,13 +250,14 @@ export default function LiveTestRunPage({
   };
 
   const handleSwitchTab = (tab: TestCondition) => {
+    if (tab === activeTab) return;
     setRunning(false);
     setElapsedMs(0);
     setActiveTab(tab);
   };
 
   return (
-    <div className="space-y-4">
+    <div className="live-page space-y-4">
       {/* Context Bar */}
       <Card>
         <CardContent className="py-3 flex items-center justify-between gap-2">
@@ -228,9 +274,7 @@ export default function LiveTestRunPage({
             </p>
           </div>
           <Link href={`/test/setup?edit=${record.id}`} className="shrink-0">
-            <Button variant="outline" size="sm">
-              Edit
-            </Button>
+            <Button variant="outline" size="sm">{t["Edit"]}</Button>
           </Link>
         </CardContent>
       </Card>
@@ -277,8 +321,7 @@ export default function LiveTestRunPage({
               <h3 className="font-bold text-xs text-[#14532D]">
                 {t.allStepsAlert}
               </h3>
-              <p className="text-xs text-[#166534] mt-0.5">
-                Min Rate:{" "}
+              <p className="text-xs text-[#166534] mt-0.5">{t["Min Rate:"]}{" "}
                 <strong>
                   {currentMinMmh ? `${currentMinMmh.toFixed(2)} mm/h` : "--"}
                 </strong>
@@ -312,11 +355,9 @@ export default function LiveTestRunPage({
       {/* Pit 'Woah' Stopwatch Card */}
       <Card>
         <CardHeader className="bg-[#F8FAFC] flex items-center justify-between py-2.5">
-          <span className="text-xs font-bold text-[#0F172A]">
-            Pit-to-Surface Stopwatch
-          </span>
+          <span className="text-xs font-bold text-[#0F172A]">{t["Pit-to-Surface Stopwatch"]}</span>
           <Badge variant={running ? "success" : "neutral"}>
-            {isCompleted ? "LOCKED" : running ? "RUNNING" : "READY"}
+            {isCompleted ? t["LOCKED"] : running ? t["RUNNING"] : t["READY"]}
           </Badge>
         </CardHeader>
         <CardContent className="text-center space-y-4">
@@ -336,11 +377,11 @@ export default function LiveTestRunPage({
             className="w-full shadow-md"
           >
             {isCompleted ? (
-              <span>ALL {totalRequired} STEPS COMPLETED</span>
+              <span>{t["ALL"]}{totalRequired}{t["STEPS COMPLETED"]}</span>
             ) : !running && elapsedMs === 0 ? (
               <>
                 <Play className="w-5 h-5" />
-                <span>START TEST TIMER</span>
+                <span>{t["START TEST TIMER"]}</span>
               </>
             ) : (
               <span>
@@ -397,34 +438,32 @@ export default function LiveTestRunPage({
         </CardContent>
       </Card>
 
+      <Button variant="outline" disabled={!canMutate || !currentSteps.length} onClick={handleUndo}>{t.undoLastStep}</Button>
+
       {/* Governing Minimum Card */}
       <Card className="border-2 border-[#16A34A]">
         <CardContent className="flex items-center justify-between py-3">
           <div>
-            <p className="text-[10px] font-bold uppercase text-[#15803D]">
-              Lowest Rate ({activeTab === "UNSATURATED" ? "Dry" : "Wet"})
+            <p className="text-[10px] font-bold uppercase text-[#15803D]">{t["Lowest Rate ("]}{activeTab === "UNSATURATED" ? t["Dry"] : t["Wet"]})
             </p>
             <p className="text-xl font-bold text-[#16A34A] tabular-nums">
               {currentMinMmh ? `${currentMinMmh.toFixed(2)} mm/h` : "--"}
             </p>
           </div>
-          <Badge variant="success">Design Value</Badge>
+          <Badge variant="success">{t["Design Value"]}</Badge>
         </CardContent>
       </Card>
 
       {/* Compact Mobile Step Table (Zero Overflow) */}
       <Card>
         <CardHeader className="bg-[#F8FAFC] flex items-center justify-between py-2.5">
-          <h2 className="text-xs font-bold text-[#0F172A]">
-            Steps ({currentSteps.length} / {totalRequired})
+          <h2 className="text-xs font-bold text-[#0F172A]">{t["Steps ("]}{currentSteps.length} / {totalRequired})
           </h2>
-          <span className="text-[11px] text-[#475569]">Auto-saved</span>
+          <span className="text-[11px] text-[#475569]">{t["Auto-saved"]}</span>
         </CardHeader>
         <div className="divide-y divide-[#E2E8F0] text-xs tabular-nums">
           {currentSteps.length === 0 ? (
-            <div className="py-8 text-center text-[#475569] px-4">
-              Tap START TEST TIMER or Min/Sec to log Step 1.
-            </div>
+            <div className="py-8 text-center text-[#475569] px-4">{t["Tap START TEST TIMER or Min/Sec to log Step 1."]}</div>
           ) : (
             currentSteps.map((s) => (
               <div
@@ -451,9 +490,7 @@ export default function LiveTestRunPage({
                     {s.infiltrationMmh.toFixed(1)} mm/h
                   </span>
                   {s.isMinimum && (
-                    <span className="block text-[9px] text-[#15803D] font-bold uppercase">
-                      MIN RATE
-                    </span>
+                    <span className="block text-[9px] text-[#15803D] font-bold uppercase">{t["MIN RATE"]}</span>
                   )}
                 </div>
               </div>
@@ -474,9 +511,7 @@ export default function LiveTestRunPage({
           <ArrowRight className="w-4 h-4" />
         </Button>
         <Link href="/" className="block">
-          <Button variant="outline" className="w-full">
-            Save & Return Home
-          </Button>
+          <Button variant="outline" className="w-full">{t["Save & Return Home"]}</Button>
         </Link>
       </div>
 
@@ -484,17 +519,16 @@ export default function LiveTestRunPage({
       <Modal
         open={alertModalOpen}
         onClose={() => setAlertModalOpen(false)}
-        title="ALERT: ALL STEPS COMPLETED!"
+        title={t["ALERT: ALL STEPS COMPLETED!"]}
       >
         <div className="space-y-4">
           <div className="bg-[#DCFCE7] border border-[#BBF7D0] p-3.5 rounded-xl text-xs text-[#14532D] space-y-1">
             <p className="font-bold">
               {activeTab === "UNSATURATED"
-                ? "Dry Soil Run Finalized"
-                : "Saturated Soil Run Finalized"}
+                ? t["Dry Soil Run Finalized"]
+                : t["Saturated Soil Run Finalized"]}
             </p>
-            <p>
-              Governing Minimum:{" "}
+            <p>{t["Governing Minimum:"]}{" "}
               <strong>
                 {currentMinMmh ? `${currentMinMmh.toFixed(2)} mm/h` : "--"}
               </strong>
@@ -509,9 +543,7 @@ export default function LiveTestRunPage({
                   setAlertModalOpen(false);
                   handleSwitchTab("SATURATED");
                 }}
-              >
-                Switch to Saturated Run
-              </Button>
+              >{t["Switch to Saturated Run"]}</Button>
             ) : (
               <Button
                 variant="success"
@@ -520,17 +552,13 @@ export default function LiveTestRunPage({
                   setAlertModalOpen(false);
                   router.push(`/test/analytics/${record.id}`);
                 }}
-              >
-                View Analytics & Export
-              </Button>
+              >{t["View Analytics & Export"]}</Button>
             )}
             <Button
               variant="outline"
               className="w-full"
               onClick={() => setAlertModalOpen(false)}
-            >
-              Review Steps
-            </Button>
+            >{t["Review Steps"]}</Button>
           </div>
         </div>
       </Modal>
@@ -538,12 +566,12 @@ export default function LiveTestRunPage({
       <Modal
         open={manualModalOpen}
         onClose={() => setManualModalOpen(false)}
-        title={`Manual Time - Step ${nextStepNum}`}
+        title={`${t.manualEntry} - ${t["Step"]} ${nextStepNum}`}
       >
         <form onSubmit={handleManualCommit} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold mb-1">Minutes</label>
+              <label className="block text-xs font-bold mb-1">{t["Minutes"]}</label>
               <input
                 type="number"
                 min="0"
@@ -554,7 +582,7 @@ export default function LiveTestRunPage({
               />
             </div>
             <div>
-              <label className="block text-xs font-bold mb-1">Seconds (0-59)</label>
+              <label className="block text-xs font-bold mb-1">{t["Seconds (0-59)"]}</label>
               <input
                 type="number"
                 min="0"
@@ -577,12 +605,8 @@ export default function LiveTestRunPage({
               type="button"
               variant="outline"
               onClick={() => setManualModalOpen(false)}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" variant="primary">
-              Commit Step
-            </Button>
+            >{t["Cancel"]}</Button>
+            <Button type="submit" variant="primary">{t["Commit Step"]}</Button>
           </div>
         </form>
       </Modal>
@@ -590,19 +614,13 @@ export default function LiveTestRunPage({
       <Modal
         open={resetModalOpen}
         onClose={() => setResetModalOpen(false)}
-        title="Reset Current Run?"
+        title={t["Reset Current Run?"]}
       >
         <div className="space-y-4">
-          <p className="text-sm text-[#334155]">
-            Clear all recorded steps for the <strong>{activeTab}</strong> run?
-          </p>
+          <p className="text-sm text-[#334155]">{t["Clear all recorded steps for the"]}<strong>{activeTab === "UNSATURATED" ? t.dryTab : t.wetTab}</strong>{t["run?"]}</p>
           <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => setResetModalOpen(false)}>
-              Cancel
-            </Button>
-            <Button variant="danger" onClick={handleConfirmReset}>
-              Yes, Reset
-            </Button>
+            <Button variant="outline" onClick={() => setResetModalOpen(false)}>{t["Cancel"]}</Button>
+            <Button variant="danger" onClick={handleConfirmReset}>{t["Yes, Reset"]}</Button>
           </div>
         </div>
       </Modal>

@@ -6,12 +6,15 @@ import { Key, Copy, Check, ArrowRight, ShieldAlert } from "lucide-react";
 import { useShuidi } from "@/context/ShuidiContext";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
+import { DEMO_MODE, signLicense } from "@/lib/licensing";
 import { Badge } from "@/components/ui/Badge";
 
 export default function OwnerKeygenPage() {
   const router = useRouter();
-  const { license, updateLicense } = useShuidi();
+  const { license, simulateLicense, t } = useShuidi();
 
+  const [privateJwk, setPrivateJwk] = useState("");
+  const [keyError, setKeyError] = useState("");
   const [buyerFirm, setBuyerFirm] = useState("Studio Geologico Subalpino S.r.l.");
   const [targetDeviceId, setTargetDeviceId] = useState(license.deviceId);
   const [genType, setGenType] = useState<"ANNUAL" | "PERPETUAL">("ANNUAL");
@@ -19,25 +22,19 @@ export default function OwnerKeygenPage() {
   const [generatedToken, setGeneratedToken] = useState("");
   const [copiedToken, setCopiedToken] = useState(false);
 
-  const handleGenerateKey = (e: React.FormEvent) => {
+  const handleGenerateKey = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanFirm = buyerFirm
-      .replace(/[^a-zA-Z0-9]/g, "")
-      .toUpperCase()
-      .slice(0, 10);
-    const cleanDev = targetDeviceId.replace(/[^a-zA-Z0-9]/g, "").slice(-4);
-    const expStr =
-      genType === "PERPETUAL" ? "PERPETUAL" : genExpiry.replace(/-/g, "");
-    const hash = Math.abs(
-      (cleanFirm + cleanDev + expStr)
-        .split("")
-        .reduce((acc, ch) => acc * 31 + ch.charCodeAt(0), 7)
-    )
-      .toString(16)
-      .toUpperCase()
-      .slice(0, 8);
-
-    setGeneratedToken(`BMC-SHUIDI-${cleanFirm}-${expStr}-${hash}`);
+    setKeyError(""); setGeneratedToken("");
+    try {
+      let privateKey: JsonWebKey;
+      if (privateJwk.trim()) privateKey = JSON.parse(privateJwk);
+      else if (DEMO_MODE) {
+        const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+        privateKey = await crypto.subtle.exportKey("jwk", pair.privateKey);
+        sessionStorage.setItem("shuidi_demo_public_key", JSON.stringify(await crypto.subtle.exportKey("jwk", pair.publicKey)));
+      } else throw new Error();
+      setGeneratedToken(await signLicense({ version: 1, deviceId: targetDeviceId.trim(), firmName: buyerFirm.trim(), licenseType: genType, expiryDate: genType === "PERPETUAL" ? null : genExpiry }, privateKey));
+    } catch { setKeyError(t.signingError); }
   };
 
   const handleCopyToken = () => {
@@ -51,7 +48,7 @@ export default function OwnerKeygenPage() {
     if (generatedToken) {
       navigator.clipboard?.writeText(generatedToken);
     }
-    updateLicense({ status: "UNLICENSED", activationKey: "" });
+    simulateLicense("UNLICENSED");
     router.push("/");
   };
 
@@ -60,11 +57,9 @@ export default function OwnerKeygenPage() {
       <div className="bg-[#FEF3C7] border border-[#FDE68A] rounded-2xl p-4 flex items-start gap-3">
         <ShieldAlert className="w-5 h-5 text-[#D97706] shrink-0 mt-0.5" />
         <div className="text-xs text-[#92400E]">
-          <p className="font-bold text-sm">
-            Private BMC Owner Utility (Not Inside Technician Android APK)
-          </p>
+          <p className="font-bold text-sm">{t["Private BMC Owner Utility (Not Inside Technician Android APK)"]}</p>
           <p className="mt-1">
-            Per the signed contract, this standalone offline tool is provided exclusively to Dr. Mario Lunghi (BMC) to issue node-locked license keys to 3rd-party engineering firms. Zero cloud servers required.
+            {t.ownerExplanation}
           </p>
         </div>
       </div>
@@ -73,18 +68,17 @@ export default function OwnerKeygenPage() {
         <CardHeader className="flex items-center justify-between bg-[#F8FAFC]">
           <div className="flex items-center gap-2">
             <Key className="w-5 h-5 text-[#0A4D94]" />
-            <h1 className="text-base font-bold text-[#0F172A]">
-              BMC Standalone License Key Generator
-            </h1>
+            <h1 className="text-base font-bold text-[#0F172A]">{t["BMC Standalone License Key Generator"]}</h1>
           </div>
-          <Badge variant="info">Owner Only</Badge>
+          <Badge variant="info">{t["Owner Only"]}</Badge>
         </CardHeader>
         <CardContent className="space-y-4">
           <form onSubmit={handleGenerateKey} className="space-y-4">
+            <label className="block text-xs font-bold">{t.privateSigningKey}<textarea className="mt-2 w-full border rounded-lg p-2 font-mono" value={privateJwk} onChange={e => setPrivateJwk(e.target.value)} autoComplete="off" spellCheck={false} /></label>
+            <p className="text-xs">{DEMO_MODE ? t.demoSigning : t.productionSigning}</p>
+            {keyError && <p role="alert" className="text-red-700">{keyError}</p>}
             <div>
-              <label className="block text-xs font-bold text-[#0F172A] mb-1">
-                Buyer Engineering Firm Name
-              </label>
+              <label className="block text-xs font-bold text-[#0F172A] mb-1">{t["Buyer Engineering Firm Name"]}</label>
               <input
                 type="text"
                 required
@@ -96,9 +90,7 @@ export default function OwnerKeygenPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-[#0F172A] mb-1">
-                  Buyer Android Hardware ID
-                </label>
+                <label className="block text-xs font-bold text-[#0F172A] mb-1">{t["Buyer Android Hardware ID"]}</label>
                 <input
                   type="text"
                   required
@@ -109,9 +101,7 @@ export default function OwnerKeygenPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#0F172A] mb-1">
-                  License Duration
-                </label>
+                <label className="block text-xs font-bold text-[#0F172A] mb-1">{t["License Duration"]}</label>
                 <select
                   value={genType}
                   onChange={(e) =>
@@ -119,17 +109,15 @@ export default function OwnerKeygenPage() {
                   }
                   className="w-full px-3 py-2.5 border border-[#CBD5E1] rounded-xl text-sm bg-white"
                 >
-                  <option value="ANNUAL">Annual Commercial (1-Year)</option>
-                  <option value="PERPETUAL">Perpetual Lifetime</option>
+                  <option value="ANNUAL">{t["Annual Commercial (1-Year)"]}</option>
+                  <option value="PERPETUAL">{t["Perpetual Lifetime"]}</option>
                 </select>
               </div>
             </div>
 
             {genType === "ANNUAL" && (
               <div>
-                <label className="block text-xs font-bold text-[#0F172A] mb-1">
-                  Expiration Date
-                </label>
+                <label className="block text-xs font-bold text-[#0F172A] mb-1">{t["Expiration Date"]}</label>
                 <input
                   type="date"
                   value={genExpiry}
@@ -141,15 +129,13 @@ export default function OwnerKeygenPage() {
 
             <Button type="submit" variant="primary" size="lg" className="w-full">
               <Key className="w-4 h-4" />
-              <span>Generate Signed Cryptographic License Key</span>
+              <span>{t["Generate Signed Cryptographic License Key"]}</span>
             </Button>
           </form>
 
           {generatedToken && (
             <div className="bg-[#DCFCE7] border border-[#BBF7D0] rounded-xl p-4 space-y-3">
-              <div className="text-xs font-bold text-[#15803D]">
-                Signed HMAC-SHA256 Activation Token Ready for Buyer:
-              </div>
+              <div className="text-xs font-bold text-[#15803D]">{t["Signed ECDSA Activation Token Ready for Buyer:"]}</div>
               <div className="flex items-center justify-between gap-2 bg-white px-3 py-2.5 rounded-xl border border-[#BBF7D0]">
                 <code className="text-sm font-bold text-[#0F172A] break-all">
                   {generatedToken}
@@ -163,12 +149,12 @@ export default function OwnerKeygenPage() {
                   {copiedToken ? (
                     <>
                       <Check className="w-4 h-4 text-[#16A34A]" />
-                      <span>Copied</span>
+                      <span>{t["Copied"]}</span>
                     </>
                   ) : (
                     <>
                       <Copy className="w-4 h-4" />
-                      <span>Copy</span>
+                      <span>{t["Copy"]}</span>
                     </>
                   )}
                 </Button>
@@ -180,7 +166,7 @@ export default function OwnerKeygenPage() {
                 className="w-full"
                 onClick={handleTestInApp}
               >
-                <span>Copy & Test This Key in Locked SHUIDI App</span>
+                <span>{t["Copy & Test This Key in Locked SHUIDI App"]}</span>
                 <ArrowRight className="w-4 h-4" />
               </Button>
             </div>

@@ -23,6 +23,9 @@ import {
 import { useShuidi } from "@/context/ShuidiContext";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
+import Image from "next/image";
+import { BMC_BRANDING, isBmcFirm } from "@/lib/branding";
+import { PrintChart } from "@/components/PrintChart";
 import { Badge } from "@/components/ui/Badge";
 
 export default function TestAnalyticsPage({
@@ -31,19 +34,19 @@ export default function TestAnalyticsPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
-  const { getRecordById, license, t, isHydrated } = useShuidi();
+  const { getRecordById, license, t, isHydrated, canMutate } = useShuidi();
 
   const record = getRecordById(id);
 
   if (!isHydrated) {
-    return <div className="p-8 text-center text-sm">Loading analytics...</div>;
+    return <div className="p-8 text-center text-sm">{t["Loading analytics..."]}</div>;
   }
 
   if (!record) {
     return (
       <Card>
         <CardContent className="text-center space-y-4 py-10">
-          <p className="font-bold">Test record not found.</p>
+          <p className="font-bold">{t["Test record not found."]}</p>
           <Link href="/">
             <Button variant="primary">{t.returnHome}</Button>
           </Link>
@@ -78,18 +81,18 @@ export default function TestAnalyticsPage({
 
   const handleExportCsvExcel = () => {
     const rows = [
-      ["SHUIDI Soil Infiltration & Percolation Report", license.firmName],
-      ["Tax ID / Accreditation", `${license.taxId} | ${license.accreditation}`],
-      ["Test Code", record.testCode, "Date", record.testDate],
-      ["Project / Site", record.projectName, "Client", record.clientName],
-      ["Address", record.address || "N/A", "GPS Lat / Lng", `${record.gpsLat}, ${record.gpsLng}`],
-      ["Test Depth (m)", String(record.testDepthM), "Soil Bottom Depth (m)", String(record.soilBottomDepthM)],
-      ["Tube Diameter (mm)", String(record.config.tubeDiameterMm), "Water Temp (C)", String(record.config.waterTempC)],
-      ["Rt Correction Factor", record.config.viscosityRt.toFixed(4)],
-      ["Field Notes", record.notes || "None"],
+      [t["SHUIDI Soil Infiltration & Percolation Report"], license.firmName],
+      [t["Tax ID / Accreditation"], `${license.taxId} | ${license.accreditation}`],
+      [t["Test Code"], record.testCode, t["Date"], record.testDate],
+      [t["Project / Site"], record.projectName, t["Client"], record.clientName],
+      [t["Address"], record.address || "N/A", t["GPS Lat / Lng"], `${record.gpsLat}, ${record.gpsLng}`],
+      [t["Test Depth (m)"], String(record.testDepthM), t["Soil Bottom Depth (m)"], record.soilBottomDepthM === null ? "" : String(record.soilBottomDepthM)],
+      [t["Tube Diameter (mm)"], String(record.config.tubeDiameterMm), t["Water Temp (C)"], String(record.config.waterTempC)],
+      [t["Rt Correction Factor"], record.config.viscosityRt.toFixed(4)],
+      [t["Field Notes"], record.notes || "None"],
       [],
-      ["UNSATURATED (DRY) RUN", "Min Rate (mm/h)", record.minUnsaturatedMmh?.toFixed(2) ?? "N/A"],
-      ["Step", "Volume (L)", "Cumulative Time (s)", "Lap Time (s)", "Percolation (m/s)", "Infiltrability (mm/h)"],
+      [t["UNSATURATED (DRY) RUN"], t["Min Rate (mm/h)"], record.minUnsaturatedMmh?.toFixed(2) ?? "N/A"],
+      [t["Step"], t["Volume (L)"], t["Cumulative Time (s)"], t["Lap Time (s)"], t["Percolation (m/s)"], t["Infiltrability (mm/h)"]],
       ...record.unsaturatedSteps.map((s) => [
         String(s.stepNumber),
         String(s.volumeLiters),
@@ -99,8 +102,8 @@ export default function TestAnalyticsPage({
         s.infiltrationMmh.toFixed(2),
       ]),
       [],
-      ["SATURATED (WET) RUN", "Min Rate (mm/h)", record.minSaturatedMmh?.toFixed(2) ?? "N/A"],
-      ["Step", "Volume (L)", "Cumulative Time (s)", "Lap Time (s)", "Percolation (m/s)", "Infiltrability (mm/h)"],
+      [t["SATURATED (WET) RUN"], t["Min Rate (mm/h)"], record.minSaturatedMmh?.toFixed(2) ?? "N/A"],
+      [t["Step"], t["Volume (L)"], t["Cumulative Time (s)"], t["Lap Time (s)"], t["Percolation (m/s)"], t["Infiltrability (mm/h)"]],
       ...record.saturatedSteps.map((s) => [
         String(s.stepNumber),
         String(s.volumeLiters),
@@ -111,16 +114,15 @@ export default function TestAnalyticsPage({
       ]),
     ];
 
-    const csvContent =
-      "data:text/csv;charset=utf-8," +
-      rows.map((e) => e.map((c) => `"${c}"`).join(",")).join("\n");
-    const encodedUri = encodeURI(csvContent);
+    const csvContent = "\uFEFF" + rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '\"\"')}"`).join(",")).join("\r\n");
+    const encodedUri = URL.createObjectURL(new Blob([csvContent], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
     link.setAttribute("download", `SHUIDI_${record.testCode.replace(/\s+/g, "_")}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(encodedUri);
   };
 
   const handleShare = async () => {
@@ -138,7 +140,7 @@ export default function TestAnalyticsPage({
       } catch {}
     }
     navigator.clipboard?.writeText(shareText);
-    alert("Report summary copied to clipboard for WhatsApp / Email sharing.");
+    alert(t["Report summary copied to clipboard for WhatsApp / Email sharing."]);
   };
 
   return (
@@ -149,7 +151,7 @@ export default function TestAnalyticsPage({
           <Link href={`/test/run/${record.id}`}>
             <Button variant="outline" size="sm">
               <ArrowLeft className="w-4 h-4" />
-              <span>Test</span>
+              <span>{t["Test"]}</span>
             </Button>
           </Link>
           <div className="min-w-0">
@@ -195,7 +197,7 @@ export default function TestAnalyticsPage({
                     : "N/A"}
                 </p>
               </div>
-              <Badge variant="info">Dry</Badge>
+              <Badge variant="info">{t["Dry"]}</Badge>
             </CardContent>
           </Card>
         </div>
@@ -224,7 +226,7 @@ export default function TestAnalyticsPage({
                   data={dryVolumeData}
                   type="monotone"
                   dataKey="volume"
-                  name="Dry (L)"
+                  name={t["Dry (L)"]}
                   stroke="#0284C7"
                   strokeWidth={2}
                   dot={{ r: 3 }}
@@ -233,7 +235,7 @@ export default function TestAnalyticsPage({
                   data={wetVolumeData}
                   type="monotone"
                   dataKey="volume"
-                  name="Wet (L)"
+                  name={t["Wet (L)"]}
                   stroke="#16A34A"
                   strokeWidth={2}
                   dot={{ r: 3 }}
@@ -263,7 +265,7 @@ export default function TestAnalyticsPage({
                 <Line
                   type="monotone"
                   dataKey="dryMmh"
-                  name="Dry (mm/h)"
+                  name={t["Dry (mm/h)"]}
                   stroke="#0284C7"
                   strokeWidth={2}
                   dot={{ r: 3 }}
@@ -271,7 +273,7 @@ export default function TestAnalyticsPage({
                 <Line
                   type="monotone"
                   dataKey="wetMmh"
-                  name="Wet (mm/h)"
+                  name={t["Wet (mm/h)"]}
                   stroke="#16A34A"
                   strokeWidth={2}
                   dot={{ r: 3 }}
@@ -281,6 +283,7 @@ export default function TestAnalyticsPage({
           </CardContent>
         </Card>
 
+      {canMutate && <Link className="block rounded-xl bg-blue-50 p-3 text-sm font-bold text-blue-800" href={`/test/setup?clone=${record.id}`}>{t.cloneSite}</Link>}
         {/* Export & Navigation CTAs */}
         <div className="space-y-2.5">
           <Button
@@ -320,22 +323,30 @@ export default function TestAnalyticsPage({
       </div>
 
       {/* DEDICATED A4 PRINTABLE PDF CERTIFICATE (Visible ONLY when printing / exporting PDF) */}
-      <div className="hidden print:block p-6 text-black text-xs space-y-5">
-        <div className="border-b-2 border-[#0A4D94] pb-3 flex justify-between items-start">
-          <div>
-            <h1 className="text-xl font-bold text-[#0A4D94]">
-              {license.firmName}
-            </h1>
-            <p className="text-[11px] text-slate-600">
-              {license.taxId} | {license.accreditation}
-            </p>
-          </div>
-          <div className="text-right">
-            <div className="font-bold text-sm uppercase text-[#0A4D94]">
-              SHUIDI - Field Certificate
+      <div className="certificate hidden print:block text-black text-xs space-y-5">
+        <div className="border-b-2 border-[#0A4D94] pb-3 flex justify-between items-start gap-4">
+          {isBmcFirm(license.firmName) ? (
+            <div className="flex items-center gap-4">
+              <Image src={BMC_BRANDING.logoPath} alt="La Boscarina" width={58} height={67} unoptimized />
+              <div>
+                <h1 className="text-xl font-bold text-[#0A4D94]">{BMC_BRANDING.heading}</h1>
+                <p className="text-[11px] font-semibold text-slate-700">{BMC_BRANDING.specialty}</p>
+                <p className="text-[11px] text-slate-600">{BMC_BRANDING.professional}</p>
+              </div>
             </div>
-            <div className="text-[11px] text-slate-600">
-              Test Code: {record.testCode} | Date: {record.testDate}
+          ) : (
+            <div>
+              <h1 className="text-xl font-bold text-[#0A4D94]">
+                {license.firmName}
+              </h1>
+              <p className="text-[11px] text-slate-600">
+                {license.taxId} | {license.accreditation}
+              </p>
+            </div>
+          )}
+          <div className="text-right shrink-0">
+            <div className="font-bold text-sm uppercase text-[#0A4D94]">{t["SHUIDI - Field Certificate"]}</div>
+            <div className="text-[11px] text-slate-600">{t["Test Code:"]} {record.testCode} {t["| Date:"]} {record.testDate}
             </div>
           </div>
         </div>
@@ -343,25 +354,25 @@ export default function TestAnalyticsPage({
         <table className="w-full border-collapse border border-slate-300 text-[11px]">
           <tbody>
             <tr>
-              <td className="border border-slate-300 p-1.5 font-bold bg-slate-100 w-1/4">Client (Committente)</td>
+              <td className="border border-slate-300 p-1.5 font-bold bg-slate-100 w-1/4">{t["Client (Committente)"]}</td>
               <td className="border border-slate-300 p-1.5 w-1/4">{record.clientName}</td>
-              <td className="border border-slate-300 p-1.5 font-bold bg-slate-100 w-1/4">Project (Cantiere)</td>
+              <td className="border border-slate-300 p-1.5 font-bold bg-slate-100 w-1/4">{t["Project (Cantiere)"]}</td>
               <td className="border border-slate-300 p-1.5 w-1/4">{record.projectName}</td>
             </tr>
             <tr>
-              <td className="border border-slate-300 p-1.5 font-bold bg-slate-100">Address</td>
+              <td className="border border-slate-300 p-1.5 font-bold bg-slate-100">{t["Address"]}</td>
               <td className="border border-slate-300 p-1.5">{record.address || "--"}</td>
-              <td className="border border-slate-300 p-1.5 font-bold bg-slate-100">GPS Coordinates</td>
+              <td className="border border-slate-300 p-1.5 font-bold bg-slate-100">{t["GPS Coordinates"]}</td>
               <td className="border border-slate-300 p-1.5">Lat {record.gpsLat}, Long {record.gpsLng}</td>
             </tr>
             <tr>
-              <td className="border border-slate-300 p-1.5 font-bold bg-slate-100">Test / Soil Bottom Depth</td>
-              <td className="border border-slate-300 p-1.5">{record.testDepthM} m / {record.soilBottomDepthM} m</td>
-              <td className="border border-slate-300 p-1.5 font-bold bg-slate-100">Tube & Water Temp</td>
+              <td className="border border-slate-300 p-1.5 font-bold bg-slate-100">{t["Test / Soil Bottom Depth"]}</td>
+              <td className="border border-slate-300 p-1.5">{record.testDepthM} m / {record.soilBottomDepthM ?? "--"} m</td>
+              <td className="border border-slate-300 p-1.5 font-bold bg-slate-100">{t["Tube & Water Temp"]}</td>
               <td className="border border-slate-300 p-1.5">{record.config.tubeDiameterMm} mm | {record.config.waterTempC} C (Rt = {record.config.viscosityRt.toFixed(4)})</td>
             </tr>
             <tr>
-              <td className="border border-slate-300 p-1.5 font-bold bg-slate-100">Notes</td>
+              <td className="border border-slate-300 p-1.5 font-bold bg-slate-100">{t["Notes"]}</td>
               <td colSpan={3} className="border border-slate-300 p-1.5">{record.notes || "--"}</td>
             </tr>
           </tbody>
@@ -369,13 +380,13 @@ export default function TestAnalyticsPage({
 
         <div className="grid grid-cols-2 gap-4">
           <div className="border border-[#0284C7] p-3 rounded">
-            <div className="text-[10px] font-bold uppercase text-[#0369A1]">Unsaturated Minimum (Dry)</div>
+            <div className="text-[10px] font-bold uppercase text-[#0369A1]">{t["Unsaturated Minimum (Dry)"]}</div>
             <div className="text-lg font-bold text-[#0A4D94]">
               {record.minUnsaturatedMmh ? `${record.minUnsaturatedMmh.toFixed(2)} mm/h` : "N/A"}
             </div>
           </div>
           <div className="border-2 border-[#16A34A] p-3 rounded bg-[#F0FDF4]">
-            <div className="text-[10px] font-bold uppercase text-[#15803D]">Saturated Minimum (Governing Design Value)</div>
+            <div className="text-[10px] font-bold uppercase text-[#15803D]">{t["Saturated Minimum (Governing Design Value)"]}</div>
             <div className="text-lg font-bold text-[#16A34A]">
               {record.minSaturatedMmh ? `${record.minSaturatedMmh.toFixed(2)} mm/h` : "N/A"}
             </div>
@@ -383,15 +394,15 @@ export default function TestAnalyticsPage({
         </div>
 
         <div>
-          <h2 className="font-bold text-xs uppercase mb-1">Unsaturated (Dry Soil) Measurements</h2>
+          <h2 className="font-bold text-xs uppercase mb-1">{t["Unsaturated (Dry Soil) Measurements"]}</h2>
           <table className="w-full border-collapse border border-slate-300 text-[10px]">
             <thead>
               <tr className="bg-slate-100">
-                <th className="border border-slate-300 p-1">Step</th>
-                <th className="border border-slate-300 p-1">Volume (L)</th>
-                <th className="border border-slate-300 p-1">Cumul. Time (s)</th>
-                <th className="border border-slate-300 p-1">Percolation (m/s)</th>
-                <th className="border border-slate-300 p-1">Infiltrability (mm/h)</th>
+                <th className="border border-slate-300 p-1">{t["Step"]}</th>
+                <th className="border border-slate-300 p-1">{t["Volume (L)"]}</th>
+                <th className="border border-slate-300 p-1">{t["Cumul. Time (s)"]}</th>
+                <th className="border border-slate-300 p-1">{t["Percolation (m/s)"]}</th>
+                <th className="border border-slate-300 p-1">{t["Infiltrability (mm/h)"]}</th>
               </tr>
             </thead>
             <tbody>
@@ -409,15 +420,15 @@ export default function TestAnalyticsPage({
         </div>
 
         <div>
-          <h2 className="font-bold text-xs uppercase mb-1">Saturated (Wet Soil) Measurements</h2>
+          <h2 className="font-bold text-xs uppercase mb-1">{t["Saturated (Wet Soil) Measurements"]}</h2>
           <table className="w-full border-collapse border border-slate-300 text-[10px]">
             <thead>
               <tr className="bg-slate-100">
-                <th className="border border-slate-300 p-1">Step</th>
-                <th className="border border-slate-300 p-1">Volume (L)</th>
-                <th className="border border-slate-300 p-1">Cumul. Time (s)</th>
-                <th className="border border-slate-300 p-1">Percolation (m/s)</th>
-                <th className="border border-slate-300 p-1">Infiltrability (mm/h)</th>
+                <th className="border border-slate-300 p-1">{t["Step"]}</th>
+                <th className="border border-slate-300 p-1">{t["Volume (L)"]}</th>
+                <th className="border border-slate-300 p-1">{t["Cumul. Time (s)"]}</th>
+                <th className="border border-slate-300 p-1">{t["Percolation (m/s)"]}</th>
+                <th className="border border-slate-300 p-1">{t["Infiltrability (mm/h)"]}</th>
               </tr>
             </thead>
             <tbody>
@@ -433,6 +444,9 @@ export default function TestAnalyticsPage({
             </tbody>
           </table>
         </div>
+        <PrintChart dry={record.unsaturatedSteps} wet={record.saturatedSteps} title={t.graph1Title} dryLabel={t.dryTab} wetLabel={t.wetTab}/>
+        <PrintChart dry={record.unsaturatedSteps} wet={record.saturatedSteps} rate title={t.graph2Title} dryLabel={t.dryTab} wetLabel={t.wetTab}/>
+        <footer className="border-t pt-3 text-[9px]">{isBmcFirm(license.firmName) ? BMC_BRANDING.footer : `${license.firmName} | ${license.taxId} | ${license.accreditation}`}</footer>
       </div>
     </>
   );

@@ -31,7 +31,7 @@ export interface FieldTestRecord {
   gpsLng: string;
   gpsAccuracyM: number | null;
   testDepthM: number;
-  soilBottomDepthM: number;
+  soilBottomDepthM: number | null;
   notes: string;
   status: "COMPLETED" | "DRAFT";
   config: TestConfiguration;

@@ -34,3 +34,22 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+@media (min-width: 768px) {
+  [data-viewport="desktop"] .setup-page .grid-cols-1 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-viewport="desktop"] main { padding: 1.5rem; }
+  [data-viewport="desktop"] .live-page { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1rem; align-items: start; }
+  [data-viewport="desktop"] .live-page > :first-child { grid-column: 1 / -1; }
+}
+button, a, input, select, textarea { touch-action: manipulation; }
+@page { size: A4; margin: 12mm; }
+@media print {
+  html, body { background: white !important; height: auto !important; }
+  .certificate { width: 100%; overflow: visible; }
+  .certificate table { width: 100%; table-layout: fixed; }
+  .certificate td, .certificate th { overflow-wrap: anywhere; }
+  .certificate tr, .print-chart, .certificate footer { break-inside: avoid; }
+  .certificate thead { display: table-header-group; }
+  .print-chart svg { width: 100%; height: auto; max-height: 70mm; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

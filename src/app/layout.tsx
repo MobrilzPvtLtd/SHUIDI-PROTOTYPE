@@ -4,7 +4,7 @@ import { ShuidiProvider } from "@/context/ShuidiContext";
 import { UniversalLayout } from "@/components/layout/UniversalLayout";
 
 export const metadata: Metadata = {
-  title: "SHUIDI - BHC Soil Infiltration & Percolation System",
+  title: "SHUIDI - BMC Soil Infiltration & Percolation System",
   description:
     "Interactive UI/UX Prototype for SHUIDI Standalone Geotechnical Field Testing Application",
 };

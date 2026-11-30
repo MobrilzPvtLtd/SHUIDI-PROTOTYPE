@@ -1,17 +1,22 @@
-# Development Process and Quality Protocol
+# SHUIDI v6.3.0 - Verification Process
 
-## Methodology
-The project follows an Agile iterative framework structured in 2-week time-boxed sprints with daily internal progress checks and weekly client review sessions with BHC.
+1. Input: inspect the README plan, current implementation, Antigravity session evidence, and original client assets.
+2. Mission: preserve the two-surface prototype while closing the documented workflow, math, branding, licensing, and localization gaps.
+3. Execute: implement source and documentation together; preserve existing client data and version history.
+4. Test: run workbook parity and signing tests, lint, production build, then browser workflow checks.
 
-## IME&T Protocol
-Every task executed within the repository follows the four-step protocol:
-1. Input (I): Review raw requirements, Excel formulas, and client notes.
-2. Mission (M): Define the specific objective, acceptance criteria, and scope boundaries.
-3. Execute (E): Carry out implementation cleanly with zero extraneous dependencies.
-4. Testing (T): Verify correctness against benchmarks, validate edge cases, and run regression tests.
+## Commands
 
-## Client Review Gates
-* Gate 1: Plan and Prototype approval by BHC (Current Phase).
-* Gate 2: Core calculation engine and Alpha build matching Chiuduno spreadsheet numbers.
-* Gate 3: Beta build with dual workflows, interactive graphs, and PDF/Excel export.
-* Gate 4: Final release, Italian language verification, and IP handover.
+```sh
+npm install
+npm run test
+npm run lint
+npm run build
+npm run dev -- --hostname 127.0.0.1
+# In another terminal, with the dev server running:
+npm run test:e2e
+```
+
+[Core tests](../tests/core.test.ts) cover source-cell parity, fixture metadata, recalculation, signatures, expiry, tampering, wrong devices, and translation-key parity. [Browser tests](../tests/browser/flows.spec.ts) cover activation, import idempotence, editing, cloning, undo, expiry restrictions, CSV/print, reload, Italian, and viewport sizes. Generated PDF/screenshots live in ignored `test-results/`.
+
+Client sign-off remains necessary for specialist Italian wording, field audio ergonomics, and commercial Android handover. Do not report a deployment based solely on a successful local build.

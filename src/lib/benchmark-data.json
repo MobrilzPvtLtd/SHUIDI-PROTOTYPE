@@ -1,0 +1,1298 @@
+[
+  {
+    "id": "benchmark-dl1",
+    "testCode": "DL1",
+    "projectName": "Limbiate (MB)",
+    "clientName": "DEVERO COSTRUZIONI S.P.A.",
+    "testDate": "2026-09-21",
+    "testDepthM": -5.27,
+    "soilBottomDepthM": null,
+    "address": "",
+    "gpsLat": "",
+    "gpsLng": "",
+    "gpsAccuracyM": null,
+    "tubeRadiusM": 0.1475,
+    "waterTempC": 19.5,
+    "expectedRt": 1.0125933084306067,
+    "expectedMinUnsaturatedMmh": 4850.998943025722,
+    "expectedMinSaturatedMmh": 3557.3992248855293,
+    "unsaturated": [
+      {
+        "volumeLiters": 1.0,
+        "cumulativeTimeSec": 5.0,
+        "expectedPercolationMs": 0.0029644993540712747
+      },
+      {
+        "volumeLiters": 2.0,
+        "cumulativeTimeSec": 15.0,
+        "expectedPercolationMs": 0.0019763329027141833
+      },
+      {
+        "volumeLiters": 3.0,
+        "cumulativeTimeSec": 25.0,
+        "expectedPercolationMs": 0.001778699612442765
+      },
+      {
+        "volumeLiters": 4.0,
+        "cumulativeTimeSec": 35.0,
+        "expectedPercolationMs": 0.0016939996308978711
+      },
+      {
+        "volumeLiters": 5.0,
+        "cumulativeTimeSec": 45.0,
+        "expectedPercolationMs": 0.0016469440855951527
+      },
+      {
+        "volumeLiters": 6.0,
+        "cumulativeTimeSec": 55.0,
+        "expectedPercolationMs": 0.0016169996476752407
+      },
+      {
+        "volumeLiters": 7.0,
+        "cumulativeTimeSec": 70.0,
+        "expectedPercolationMs": 0.0014822496770356376
+      },
+      {
+        "volumeLiters": 8.0,
+        "cumulativeTimeSec": 82.0,
+        "expectedPercolationMs": 0.0014460972458884265
+      },
+      {
+        "volumeLiters": 9.0,
+        "cumulativeTimeSec": 95.0,
+        "expectedPercolationMs": 0.0014042365361390248
+      },
+      {
+        "volumeLiters": 10.0,
+        "cumulativeTimeSec": 110.0,
+        "expectedPercolationMs": 0.001347499706396034
+      }
+    ],
+    "saturated": [
+      {
+        "volumeLiters": 1.0,
+        "cumulativeTimeSec": 8.0,
+        "expectedPercolationMs": 0.0018528120962945467
+      },
+      {
+        "volumeLiters": 2.0,
+        "cumulativeTimeSec": 20.0,
+        "expectedPercolationMs": 0.0014822496770356373
+      },
+      {
+        "volumeLiters": 3.0,
+        "cumulativeTimeSec": 35.0,
+        "expectedPercolationMs": 0.0012704997231734036
+      },
+      {
+        "volumeLiters": 4.0,
+        "cumulativeTimeSec": 47.0,
+        "expectedPercolationMs": 0.0012614890868388401
+      },
+      {
+        "volumeLiters": 5.0,
+        "cumulativeTimeSec": 65.0,
+        "expectedPercolationMs": 0.0011401920592581825
+      },
+      {
+        "volumeLiters": 6.0,
+        "cumulativeTimeSec": 80.0,
+        "expectedPercolationMs": 0.001111687257776728
+      },
+      {
+        "volumeLiters": 7.0,
+        "cumulativeTimeSec": 95.0,
+        "expectedPercolationMs": 0.0010921839725525748
+      },
+      {
+        "volumeLiters": 8.0,
+        "cumulativeTimeSec": 115.0,
+        "expectedPercolationMs": 0.0010311302101117478
+      },
+      {
+        "volumeLiters": 9.0,
+        "cumulativeTimeSec": 135.0,
+        "expectedPercolationMs": 0.0009881664513570914
+      },
+      {
+        "volumeLiters": 10.0,
+        "cumulativeTimeSec": 150.0,
+        "expectedPercolationMs": 0.0009881664513570916
+      }
+    ],
+    "provenance": {
+      "workbook": "Calcolo prove di infiltrazione DEVERO - Pozzi.xlsx",
+      "sha256": "c92bd8f3b74415867beebcd8816cba0325961ca5e03d1e0bc425ad570266356b",
+      "sheet": "Infiltrabilità",
+      "metadataCells": {
+        "clientName": "B2",
+        "testCode": "G2",
+        "projectName": "B3",
+        "testDate": "G3",
+        "tubeRadiusM": "D6",
+        "waterTempC": "I7",
+        "testDepthM": "D7",
+        "expectedRt": "I6"
+      },
+      "unsaturatedRange": "B13:D22",
+      "saturatedRange": "G13:I22",
+      "minimumCells": [
+        "E24",
+        "J24"
+      ],
+      "notes": "Values extracted from original worksheet cells and cached formula results. Missing address, GPS, and soil bottom depth are not inferred."
+    }
+  },
+  {
+    "id": "benchmark-dl2",
+    "testCode": "DL2",
+    "projectName": "Limbiate (MB)",
+    "clientName": "DEVERO COSTRUZIONI S.P.A.",
+    "testDate": "2026-09-21",
+    "testDepthM": -5.92,
+    "soilBottomDepthM": null,
+    "address": "",
+    "gpsLat": "",
+    "gpsLng": "",
+    "gpsAccuracyM": null,
+    "tubeRadiusM": 0.1475,
+    "waterTempC": 19.5,
+    "expectedRt": 1.0125933084306067,
+    "expectedMinUnsaturatedMmh": 5616.9461445561,
+    "expectedMinSaturatedMmh": 5180.6784828430045,
+    "unsaturated": [
+      {
+        "volumeLiters": 1.0,
+        "cumulativeTimeSec": 5.0,
+        "expectedPercolationMs": 0.0029644993540712747
+      },
+      {
+        "volumeLiters": 2.0,
+        "cumulativeTimeSec": 15.0,
+        "expectedPercolationMs": 0.0019763329027141833
+      },
+      {
+        "volumeLiters": 3.0,
+        "cumulativeTimeSec": 22.0,
+        "expectedPercolationMs": 0.002021249559594051
+      },
+      {
+        "volumeLiters": 4.0,
+        "cumulativeTimeSec": 30.0,
+        "expectedPercolationMs": 0.0019763329027141833
+      },
+      {
+        "volumeLiters": 5.0,
+        "cumulativeTimeSec": 40.0,
+        "expectedPercolationMs": 0.0018528120962945467
+      },
+      {
+        "volumeLiters": 6.0,
+        "cumulativeTimeSec": 50.0,
+        "expectedPercolationMs": 0.001778699612442765
+      },
+      {
+        "volumeLiters": 7.0,
+        "cumulativeTimeSec": 62.0,
+        "expectedPercolationMs": 0.0016735076998789452
+      },
+      {
+        "volumeLiters": 8.0,
+        "cumulativeTimeSec": 75.0,
+        "expectedPercolationMs": 0.0015810663221713464
+      },
+      {
+        "volumeLiters": 9.0,
+        "cumulativeTimeSec": 84.0,
+        "expectedPercolationMs": 0.0015881246539667542
+      },
+      {
+        "volumeLiters": 10.0,
+        "cumulativeTimeSec": 95.0,
+        "expectedPercolationMs": 0.00156026281793225
+      }
+    ],
+    "saturated": [
+      {
+        "volumeLiters": 1.0,
+        "cumulativeTimeSec": 7.0,
+        "expectedPercolationMs": 0.002117499538622339
+      },
+      {
+        "volumeLiters": 2.0,
+        "cumulativeTimeSec": 16.0,
+        "expectedPercolationMs": 0.0018528120962945467
+      },
+      {
+        "volumeLiters": 3.0,
+        "cumulativeTimeSec": 26.0,
+        "expectedPercolationMs": 0.0017102880888872738
+      },
+      {
+        "volumeLiters": 4.0,
+        "cumulativeTimeSec": 36.0,
+        "expectedPercolationMs": 0.0016469440855951525
+      },
+      {
+        "volumeLiters": 5.0,
+        "cumulativeTimeSec": 45.0,
+        "expectedPercolationMs": 0.0016469440855951527
+      },
+      {
+        "volumeLiters": 6.0,
+        "cumulativeTimeSec": 56.0,
+        "expectedPercolationMs": 0.0015881246539667544
+      },
+      {
+        "volumeLiters": 7.0,
+        "cumulativeTimeSec": 67.0,
+        "expectedPercolationMs": 0.0015486190655596213
+      },
+      {
+        "volumeLiters": 8.0,
+        "cumulativeTimeSec": 80.0,
+        "expectedPercolationMs": 0.0014822496770356373
+      },
+      {
+        "volumeLiters": 9.0,
+        "cumulativeTimeSec": 92.0,
+        "expectedPercolationMs": 0.0014500268579696453
+      },
+      {
+        "volumeLiters": 10.0,
+        "cumulativeTimeSec": 103.0,
+        "expectedPercolationMs": 0.001439077356345279
+      }
+    ],
+    "provenance": {
+      "workbook": "Calcolo prove di infiltrazione DEVERO - Pozzi.xlsx",
+      "sha256": "c92bd8f3b74415867beebcd8816cba0325961ca5e03d1e0bc425ad570266356b",
+      "sheet": "Infiltrabilità",
+      "metadataCells": {
+        "clientName": "B27",
+        "testCode": "G27",
+        "projectName": "B28",
+        "testDate": "G28",
+        "tubeRadiusM": "D31",
+        "waterTempC": "I32",
+        "testDepthM": "D32",
+        "expectedRt": "I31"
+      },
+      "unsaturatedRange": "B38:D47",
+      "saturatedRange": "G38:I47",
+      "minimumCells": [
+        "E49",
+        "J49"
+      ],
+      "notes": "Values extracted from original worksheet cells and cached formula results. Missing address, GPS, and soil bottom depth are not inferred."
+    }
+  },
+  {
+    "id": "benchmark-lp1",
+    "testCode": "LP1",
+    "projectName": "Parabiago (MI)",
+    "clientName": "LUM SOC. COOP.",
+    "testDate": "2022-05-26",
+    "testDepthM": -3.1,
+    "soilBottomDepthM": null,
+    "address": "",
+    "gpsLat": "",
+    "gpsLng": "",
+    "gpsAccuracyM": null,
+    "tubeRadiusM": 0.1475,
+    "waterTempC": 24.0,
+    "expectedRt": 0.9098338986075866,
+    "expectedMinUnsaturatedMmh": 47945.839342414765,
+    "expectedMinSaturatedMmh": 23972.919671207383,
+    "unsaturated": [
+      {
+        "volumeLiters": 1.0,
+        "cumulativeTimeSec": 1.0,
+        "expectedPercolationMs": 0.013318288706226327
+      },
+      {
+        "volumeLiters": 2.0,
+        "cumulativeTimeSec": 2.0,
+        "expectedPercolationMs": 0.013318288706226327
+      },
+      {
+        "volumeLiters": 3.0,
+        "cumulativeTimeSec": 3.0,
+        "expectedPercolationMs": 0.013318288706226327
+      },
+      {
+        "volumeLiters": 4.0,
+        "cumulativeTimeSec": 4.0,
+        "expectedPercolationMs": 0.013318288706226327
+      },
+      {
+        "volumeLiters": 5.0,
+        "cumulativeTimeSec": 5.0,
+        "expectedPercolationMs": 0.013318288706226327
+      },
+      {
+        "volumeLiters": 6.0,
+        "cumulativeTimeSec": 6.0,
+        "expectedPercolationMs": 0.013318288706226327
+      },
+      {
+        "volumeLiters": 7.0,
+        "cumulativeTimeSec": 7.0,
+        "expectedPercolationMs": 0.013318288706226327
+      },
+      {
+        "volumeLiters": 8.0,
+        "cumulativeTimeSec": 8.0,
+        "expectedPercolationMs": 0.013318288706226327
+      },
+      {
+        "volumeLiters": 9.0,
+        "cumulativeTimeSec": 9.0,
+        "expectedPercolationMs": 0.013318288706226323
+      },
+      {
+        "volumeLiters": 10.0,
+        "cumulativeTimeSec": 10.0,
+        "expectedPercolationMs": 0.013318288706226327
+      }
+    ],
+    "saturated": [
+      {
+        "volumeLiters": 1.0,
+        "cumulativeTimeSec": 2.0,
+        "expectedPercolationMs": 0.006659144353113163
+      },
+      {
+        "volumeLiters": 2.0,
+        "cumulativeTimeSec": 4.0,
+        "expectedPercolationMs": 0.006659144353113163
+      },
+      {
+        "volumeLiters": 3.0,
+        "cumulativeTimeSec": 6.0,
+        "expectedPercolationMs": 0.006659144353113163
+      },
+      {
+        "volumeLiters": 4.0,
+        "cumulativeTimeSec": 8.0,
+        "expectedPercolationMs": 0.006659144353113163
+      },
+      {
+        "volumeLiters": 5.0,
+        "cumulativeTimeSec": 10.0,
+        "expectedPercolationMs": 0.006659144353113163
+      },
+      {
+        "volumeLiters": 6.0,
+        "cumulativeTimeSec": 12.0,
+        "expectedPercolationMs": 0.006659144353113163
+      },
+      {
+        "volumeLiters": 7.0,
+        "cumulativeTimeSec": 14.0,
+        "expectedPercolationMs": 0.006659144353113163
+      },
+      {
+        "volumeLiters": 8.0,
+        "cumulativeTimeSec": 16.0,
+        "expectedPercolationMs": 0.006659144353113163
+      },
+      {
+        "volumeLiters": 9.0,
+        "cumulativeTimeSec": 18.0,
+        "expectedPercolationMs": 0.006659144353113162
+      },
+      {
+        "volumeLiters": 10.0,
+        "cumulativeTimeSec": 20.0,
+        "expectedPercolationMs": 0.006659144353113163
+      }
+    ],
+    "provenance": {
+      "workbook": "Calcolo prove di infiltrazione LUM.xlsx",
+      "sha256": "3f830c54972a47e3915515bd029cb722872efb651d312d2dda715cfb220331b5",
+      "sheet": "Infiltrabilità",
+      "metadataCells": {
+        "clientName": "B2",
+        "testCode": "G2",
+        "projectName": "B3",
+        "testDate": "G3",
+        "tubeRadiusM": "D6",
+        "waterTempC": "I7",
+        "testDepthM": "D7",
+        "expectedRt": "I6"
+      },
+      "unsaturatedRange": "B13:D22",
+      "saturatedRange": "G13:I22",
+      "minimumCells": [
+        "E24",
+        "J24"
+      ],
+      "notes": "Values extracted from original worksheet cells and cached formula results. Missing address, GPS, and soil bottom depth are not inferred."
+    }
+  },
+  {
+    "id": "benchmark-lp2",
+    "testCode": "LP2",
+    "projectName": "Parabiago (MI)",
+    "clientName": "LUM SOC. COOP.",
+    "testDate": "2022-05-26",
+    "testDepthM": -2.65,
+    "soilBottomDepthM": null,
+    "address": "",
+    "gpsLat": "",
+    "gpsLng": "",
+    "gpsAccuracyM": null,
+    "tubeRadiusM": 0.1475,
+    "waterTempC": 24.0,
+    "expectedRt": 0.9098338986075866,
+    "expectedMinUnsaturatedMmh": 3356.2087539690347,
+    "expectedMinSaturatedMmh": 2876.750360544887,
+    "unsaturated": [
+      {
+        "volumeLiters": 1.0,
+        "cumulativeTimeSec": 8.0,
+        "expectedPercolationMs": 0.0016647860882782908
+      },
+      {
+        "volumeLiters": 2.0,
+        "cumulativeTimeSec": 20.0,
+        "expectedPercolationMs": 0.0013318288706226325
+      },
+      {
+        "volumeLiters": 3.0,
+        "cumulativeTimeSec": 33.0,
+        "expectedPercolationMs": 0.0012107535187478478
+      },
+      {
+        "volumeLiters": 4.0,
+        "cumulativeTimeSec": 48.0,
+        "expectedPercolationMs": 0.0011098573921855272
+      },
+      {
+        "volumeLiters": 5.0,
+        "cumulativeTimeSec": 70.0,
+        "expectedPercolationMs": 0.0009513063361590233
+      },
+      {
+        "volumeLiters": 6.0,
+        "cumulativeTimeSec": 85.0,
+        "expectedPercolationMs": 0.0009401144969100935
+      },
+      {
+        "volumeLiters": 7.0,
+        "cumulativeTimeSec": 100.0,
+        "expectedPercolationMs": 0.000932280209435843
+      },
+      {
+        "volumeLiters": 8.0,
+        "cumulativeTimeSec": 110.0,
+        "expectedPercolationMs": 0.0009686028149982782
+      },
+      {
+        "volumeLiters": 9.0,
+        "cumulativeTimeSec": 120.0,
+        "expectedPercolationMs": 0.0009988716529669745
+      },
+      {
+        "volumeLiters": 10.0,
+        "cumulativeTimeSec": 130.0,
+        "expectedPercolationMs": 0.0010244837466327943
+      }
+    ],
+    "saturated": [
+      {
+        "volumeLiters": 1.0,
+        "cumulativeTimeSec": 11.0,
+        "expectedPercolationMs": 0.001210753518747848
+      },
+      {
+        "volumeLiters": 2.0,
+        "cumulativeTimeSec": 26.0,
+        "expectedPercolationMs": 0.0010244837466327943
+      },
+      {
+        "volumeLiters": 3.0,
+        "cumulativeTimeSec": 43.0,
+        "expectedPercolationMs": 0.0009291829329925342
+      },
+      {
+        "volumeLiters": 4.0,
+        "cumulativeTimeSec": 65.0,
+        "expectedPercolationMs": 0.0008195869973062355
+      },
+      {
+        "volumeLiters": 5.0,
+        "cumulativeTimeSec": 80.0,
+        "expectedPercolationMs": 0.0008323930441391454
+      },
+      {
+        "volumeLiters": 6.0,
+        "cumulativeTimeSec": 100.0,
+        "expectedPercolationMs": 0.0007990973223735797
+      },
+      {
+        "volumeLiters": 7.0,
+        "cumulativeTimeSec": 115.0,
+        "expectedPercolationMs": 0.0008106784429876893
+      },
+      {
+        "volumeLiters": 8.0,
+        "cumulativeTimeSec": 125.0,
+        "expectedPercolationMs": 0.0008523704771984849
+      },
+      {
+        "volumeLiters": 9.0,
+        "cumulativeTimeSec": 140.0,
+        "expectedPercolationMs": 0.0008561757025431209
+      },
+      {
+        "volumeLiters": 10.0,
+        "cumulativeTimeSec": 160.0,
+        "expectedPercolationMs": 0.0008323930441391454
+      }
+    ],
+    "provenance": {
+      "workbook": "Calcolo prove di infiltrazione LUM.xlsx",
+      "sha256": "3f830c54972a47e3915515bd029cb722872efb651d312d2dda715cfb220331b5",
+      "sheet": "Infiltrabilità",
+      "metadataCells": {
+        "clientName": "B27",
+        "testCode": "G27",
+        "projectName": "B28",
+        "testDate": "G28",
+        "tubeRadiusM": "D31",
+        "waterTempC": "I32",
+        "testDepthM": "D32",
+        "expectedRt": "I31"
+      },
+      "unsaturatedRange": "B38:D47",
+      "saturatedRange": "G38:I47",
+      "minimumCells": [
+        "E49",
+        "J49"
+      ],
+      "notes": "Values extracted from original worksheet cells and cached formula results. Missing address, GPS, and soil bottom depth are not inferred."
+    }
+  },
+  {
+    "id": "benchmark-lp3",
+    "testCode": "LP3",
+    "projectName": "Parabiago (MI)",
+    "clientName": "LUM SOC. COOP.",
+    "testDate": "2022-05-26",
+    "testDepthM": 3.2,
+    "soilBottomDepthM": null,
+    "address": "",
+    "gpsLat": "",
+    "gpsLng": "",
+    "gpsAccuracyM": null,
+    "tubeRadiusM": 0.1475,
+    "waterTempC": 24.0,
+    "expectedRt": 0.9098338986075866,
+    "expectedMinUnsaturatedMmh": 10959.048992551949,
+    "expectedMinSaturatedMmh": 7458.241675486743,
+    "unsaturated": [
+      {
+        "volumeLiters": 1.0,
+        "cumulativeTimeSec": 2.0,
+        "expectedPercolationMs": 0.006659144353113163
+      },
+      {
+        "volumeLiters": 2.0,
+        "cumulativeTimeSec": 6.0,
+        "expectedPercolationMs": 0.004439429568742109
+      },
+      {
+        "volumeLiters": 3.0,
+        "cumulativeTimeSec": 10.0,
+        "expectedPercolationMs": 0.003995486611867898
+      },
+      {
+        "volumeLiters": 4.0,
+        "cumulativeTimeSec": 14.0,
+        "expectedPercolationMs": 0.0038052253446360933
+      },
+      {
+        "volumeLiters": 5.0,
+        "cumulativeTimeSec": 19.0,
+        "expectedPercolationMs": 0.0035048128174279807
+      },
+      {
+        "volumeLiters": 6.0,
+        "cumulativeTimeSec": 25.0,
+        "expectedPercolationMs": 0.0031963892894943187
+      },
+      {
+        "volumeLiters": 7.0,
+        "cumulativeTimeSec": 30.0,
+        "expectedPercolationMs": 0.003107600698119476
+      },
+      {
+        "volumeLiters": 8.0,
+        "cumulativeTimeSec": 35.0,
+        "expectedPercolationMs": 0.0030441802757088746
+      },
+      {
+        "volumeLiters": 9.0,
+        "cumulativeTimeSec": 38.0,
+        "expectedPercolationMs": 0.003154331535685182
+      },
+      {
+        "volumeLiters": 10.0,
+        "cumulativeTimeSec": 43.0,
+        "expectedPercolationMs": 0.003097276443308448
+      }
+    ],
+    "saturated": [
+      {
+        "volumeLiters": 1.0,
+        "cumulativeTimeSec": 3.0,
+        "expectedPercolationMs": 0.004439429568742109
+      },
+      {
+        "volumeLiters": 2.0,
+        "cumulativeTimeSec": 9.0,
+        "expectedPercolationMs": 0.0029596197124947387
+      },
+      {
+        "volumeLiters": 3.0,
+        "cumulativeTimeSec": 14.0,
+        "expectedPercolationMs": 0.00285391900847707
+      },
+      {
+        "volumeLiters": 4.0,
+        "cumulativeTimeSec": 21.0,
+        "expectedPercolationMs": 0.002536816896424062
+      },
+      {
+        "volumeLiters": 5.0,
+        "cumulativeTimeSec": 29.0,
+        "expectedPercolationMs": 0.002296256673487298
+      },
+      {
+        "volumeLiters": 6.0,
+        "cumulativeTimeSec": 38.0,
+        "expectedPercolationMs": 0.0021028876904567884
+      },
+      {
+        "volumeLiters": 7.0,
+        "cumulativeTimeSec": 45.0,
+        "expectedPercolationMs": 0.0020717337987463174
+      },
+      {
+        "volumeLiters": 8.0,
+        "cumulativeTimeSec": 51.0,
+        "expectedPercolationMs": 0.0020891433264668747
+      },
+      {
+        "volumeLiters": 9.0,
+        "cumulativeTimeSec": 56.0,
+        "expectedPercolationMs": 0.0021404392563578022
+      },
+      {
+        "volumeLiters": 10.0,
+        "cumulativeTimeSec": 62.0,
+        "expectedPercolationMs": 0.0021481110816494076
+      }
+    ],
+    "provenance": {
+      "workbook": "Calcolo prove di infiltrazione LUM.xlsx",
+      "sha256": "3f830c54972a47e3915515bd029cb722872efb651d312d2dda715cfb220331b5",
+      "sheet": "Infiltrabilità",
+      "metadataCells": {
+        "clientName": "B52",
+        "testCode": "G52",
+        "projectName": "B53",
+        "testDate": "G53",
+        "tubeRadiusM": "D56",
+        "waterTempC": "I57",
+        "testDepthM": "D57",
+        "expectedRt": "I56"
+      },
+      "unsaturatedRange": "B63:D72",
+      "saturatedRange": "G63:I72",
+      "minimumCells": [
+        "E74",
+        "J74"
+      ],
+      "notes": "Values extracted from original worksheet cells and cached formula results. Missing address, GPS, and soil bottom depth are not inferred."
+    }
+  },
+  {
+    "id": "benchmark-t1",
+    "testCode": "T1",
+    "projectName": "RHO (MI)",
+    "clientName": "SPALLETTI TRIVELLI GIUSEPPE, SPALLETTI TRIVELLI PIETRO e SPALLETTI TRIVELLI GIOVANNI MARIA",
+    "testDate": "2026-10-07",
+    "testDepthM": -1.8,
+    "soilBottomDepthM": null,
+    "address": "",
+    "gpsLat": "",
+    "gpsLng": "",
+    "gpsAccuracyM": null,
+    "tubeRadiusM": 0.1475,
+    "waterTempC": 19.4,
+    "expectedRt": 1.0150951515578106,
+    "expectedMinUnsaturatedMmh": 6947.120634682066,
+    "expectedMinSaturatedMmh": 5244.394988926658,
+    "unsaturated": [
+      {
+        "volumeLiters": 1.0,
+        "cumulativeTimeSec": 5.0,
+        "expectedPercolationMs": 0.0029718238270584393
+      },
+      {
+        "volumeLiters": 2.0,
+        "cumulativeTimeSec": 13.0,
+        "expectedPercolationMs": 0.002286018328506492
+      },
+      {
+        "volumeLiters": 3.0,
+        "cumulativeTimeSec": 20.0,
+        "expectedPercolationMs": 0.0022288678702938295
+      },
+      {
+        "volumeLiters": 4.0,
+        "cumulativeTimeSec": 29.0,
+        "expectedPercolationMs": 0.0020495336738334067
+      },
+      {
+        "volumeLiters": 5.0,
+        "cumulativeTimeSec": 35.0,
+        "expectedPercolationMs": 0.0021227313050417424
+      },
+      {
+        "volumeLiters": 6.0,
+        "cumulativeTimeSec": 42.0,
+        "expectedPercolationMs": 0.0021227313050417424
+      },
+      {
+        "volumeLiters": 7.0,
+        "cumulativeTimeSec": 50.0,
+        "expectedPercolationMs": 0.002080276678940908
+      },
+      {
+        "volumeLiters": 8.0,
+        "cumulativeTimeSec": 58.0,
+        "expectedPercolationMs": 0.0020495336738334067
+      },
+      {
+        "volumeLiters": 9.0,
+        "cumulativeTimeSec": 68.0,
+        "expectedPercolationMs": 0.001966648120847496
+      },
+      {
+        "volumeLiters": 10.0,
+        "cumulativeTimeSec": 77.0,
+        "expectedPercolationMs": 0.0019297557318561295
+      }
+    ],
+    "saturated": [
+      {
+        "volumeLiters": 1.0,
+        "cumulativeTimeSec": 8.0,
+        "expectedPercolationMs": 0.0018573898919115248
+      },
+      {
+        "volumeLiters": 2.0,
+        "cumulativeTimeSec": 19.0,
+        "expectedPercolationMs": 0.0015641178037149681
+      },
+      {
+        "volumeLiters": 3.0,
+        "cumulativeTimeSec": 30.0,
+        "expectedPercolationMs": 0.0014859119135292199
+      },
+      {
+        "volumeLiters": 4.0,
+        "cumulativeTimeSec": 40.0,
+        "expectedPercolationMs": 0.0014859119135292196
+      },
+      {
+        "volumeLiters": 5.0,
+        "cumulativeTimeSec": 50.0,
+        "expectedPercolationMs": 0.0014859119135292199
+      },
+      {
+        "volumeLiters": 6.0,
+        "cumulativeTimeSec": 60.0,
+        "expectedPercolationMs": 0.0014859119135292199
+      },
+      {
+        "volumeLiters": 7.0,
+        "cumulativeTimeSec": 70.0,
+        "expectedPercolationMs": 0.0014859119135292199
+      },
+      {
+        "volumeLiters": 8.0,
+        "cumulativeTimeSec": 80.0,
+        "expectedPercolationMs": 0.0014859119135292196
+      },
+      {
+        "volumeLiters": 9.0,
+        "cumulativeTimeSec": 91.0,
+        "expectedPercolationMs": 0.0014695832111827445
+      },
+      {
+        "volumeLiters": 10.0,
+        "cumulativeTimeSec": 102.0,
+        "expectedPercolationMs": 0.0014567763858129605
+      }
+    ],
+    "provenance": {
+      "workbook": "Calcolo prove di infiltrazione SPALLETTI.xlsx",
+      "sha256": "83245f4b2364cde268f1e895a8b50aa8d0c7f0f36fae1a5d84cb34b3a7c27fca",
+      "sheet": "Infiltrabilità",
+      "metadataCells": {
+        "clientName": "B2",
+        "testCode": "G2",
+        "projectName": "B3",
+        "testDate": "G3",
+        "tubeRadiusM": "D6",
+        "waterTempC": "I7",
+        "testDepthM": "D7",
+        "expectedRt": "I6"
+      },
+      "unsaturatedRange": "B13:D22",
+      "saturatedRange": "G13:I22",
+      "minimumCells": [
+        "E24",
+        "J24"
+      ],
+      "notes": "Values extracted from original worksheet cells and cached formula results. Missing address, GPS, and soil bottom depth are not inferred."
+    }
+  },
+  {
+    "id": "benchmark-t2",
+    "testCode": "T2",
+    "projectName": "RHO (MI)",
+    "clientName": "SPALLETTI TRIVELLI GIUSEPPE, SPALLETTI TRIVELLI PIETRO e SPALLETTI TRIVELLI GIOVANNI MARIA",
+    "testDate": "2026-10-07",
+    "testDepthM": -1.8,
+    "soilBottomDepthM": null,
+    "address": "",
+    "gpsLat": "",
+    "gpsLng": "",
+    "gpsAccuracyM": null,
+    "tubeRadiusM": 0.1475,
+    "waterTempC": 19.4,
+    "expectedRt": 1.0150951515578106,
+    "expectedMinUnsaturatedMmh": 5943.647654116879,
+    "expectedMinSaturatedMmh": 5751.917084629236,
+    "unsaturated": [
+      {
+        "volumeLiters": 1.0,
+        "cumulativeTimeSec": 7.0,
+        "expectedPercolationMs": 0.0021227313050417424
+      },
+      {
+        "volumeLiters": 2.0,
+        "cumulativeTimeSec": 14.0,
+        "expectedPercolationMs": 0.0021227313050417424
+      },
+      {
+        "volumeLiters": 3.0,
+        "cumulativeTimeSec": 23.0,
+        "expectedPercolationMs": 0.0019381459741685475
+      },
+      {
+        "volumeLiters": 4.0,
+        "cumulativeTimeSec": 31.0,
+        "expectedPercolationMs": 0.0019173056948764123
+      },
+      {
+        "volumeLiters": 5.0,
+        "cumulativeTimeSec": 40.0,
+        "expectedPercolationMs": 0.0018573898919115248
+      },
+      {
+        "volumeLiters": 6.0,
+        "cumulativeTimeSec": 50.0,
+        "expectedPercolationMs": 0.0017830942962350639
+      },
+      {
+        "volumeLiters": 7.0,
+        "cumulativeTimeSec": 62.0,
+        "expectedPercolationMs": 0.001677642483016861
+      },
+      {
+        "volumeLiters": 8.0,
+        "cumulativeTimeSec": 70.0,
+        "expectedPercolationMs": 0.001698185044033394
+      },
+      {
+        "volumeLiters": 9.0,
+        "cumulativeTimeSec": 80.0,
+        "expectedPercolationMs": 0.001671650902720372
+      },
+      {
+        "volumeLiters": 10.0,
+        "cumulativeTimeSec": 90.0,
+        "expectedPercolationMs": 0.0016510132372546886
+      }
+    ],
+    "saturated": [
+      {
+        "volumeLiters": 1.0,
+        "cumulativeTimeSec": 7.0,
+        "expectedPercolationMs": 0.0021227313050417424
+      },
+      {
+        "volumeLiters": 2.0,
+        "cumulativeTimeSec": 14.0,
+        "expectedPercolationMs": 0.0021227313050417424
+      },
+      {
+        "volumeLiters": 3.0,
+        "cumulativeTimeSec": 23.0,
+        "expectedPercolationMs": 0.0019381459741685475
+      },
+      {
+        "volumeLiters": 4.0,
+        "cumulativeTimeSec": 33.0,
+        "expectedPercolationMs": 0.0018011053497323875
+      },
+      {
+        "volumeLiters": 5.0,
+        "cumulativeTimeSec": 43.0,
+        "expectedPercolationMs": 0.0017278045506153718
+      },
+      {
+        "volumeLiters": 6.0,
+        "cumulativeTimeSec": 53.0,
+        "expectedPercolationMs": 0.0016821644304104374
+      },
+      {
+        "volumeLiters": 7.0,
+        "cumulativeTimeSec": 62.0,
+        "expectedPercolationMs": 0.001677642483016861
+      },
+      {
+        "volumeLiters": 8.0,
+        "cumulativeTimeSec": 72.0,
+        "expectedPercolationMs": 0.0016510132372546883
+      },
+      {
+        "volumeLiters": 9.0,
+        "cumulativeTimeSec": 82.0,
+        "expectedPercolationMs": 0.0016308789294832895
+      },
+      {
+        "volumeLiters": 10.0,
+        "cumulativeTimeSec": 93.0,
+        "expectedPercolationMs": 0.0015977547457303434
+      }
+    ],
+    "provenance": {
+      "workbook": "Calcolo prove di infiltrazione SPALLETTI.xlsx",
+      "sha256": "83245f4b2364cde268f1e895a8b50aa8d0c7f0f36fae1a5d84cb34b3a7c27fca",
+      "sheet": "Infiltrabilità",
+      "metadataCells": {
+        "clientName": "B27",
+        "testCode": "G27",
+        "projectName": "B28",
+        "testDate": "G28",
+        "tubeRadiusM": "D31",
+        "waterTempC": "I32",
+        "testDepthM": "D32",
+        "expectedRt": "I31"
+      },
+      "unsaturatedRange": "B38:D47",
+      "saturatedRange": "G38:I47",
+      "minimumCells": [
+        "E49",
+        "J49"
+      ],
+      "notes": "Values extracted from original worksheet cells and cached formula results. Missing address, GPS, and soil bottom depth are not inferred."
+    }
+  },
+  {
+    "id": "benchmark-t3",
+    "testCode": "T3",
+    "projectName": "RHO (MI)",
+    "clientName": "SPALLETTI TRIVELLI GIUSEPPE, SPALLETTI TRIVELLI PIETRO e SPALLETTI TRIVELLI GIOVANNI MARIA",
+    "testDate": "2026-10-07",
+    "testDepthM": -1.65,
+    "soilBottomDepthM": null,
+    "address": "",
+    "gpsLat": "",
+    "gpsLng": "",
+    "gpsAccuracyM": null,
+    "tubeRadiusM": 0.1475,
+    "waterTempC": 19.4,
+    "expectedRt": 1.0150951515578106,
+    "expectedMinUnsaturatedMmh": 4776.145436343921,
+    "expectedMinSaturatedMmh": 4366.761541800155,
+    "unsaturated": [
+      {
+        "volumeLiters": 1.0,
+        "cumulativeTimeSec": 8.0,
+        "expectedPercolationMs": 0.0018573898919115248
+      },
+      {
+        "volumeLiters": 2.0,
+        "cumulativeTimeSec": 20.0,
+        "expectedPercolationMs": 0.0014859119135292196
+      },
+      {
+        "volumeLiters": 3.0,
+        "cumulativeTimeSec": 30.0,
+        "expectedPercolationMs": 0.0014859119135292199
+      },
+      {
+        "volumeLiters": 4.0,
+        "cumulativeTimeSec": 40.0,
+        "expectedPercolationMs": 0.0014859119135292196
+      },
+      {
+        "volumeLiters": 5.0,
+        "cumulativeTimeSec": 52.0,
+        "expectedPercolationMs": 0.0014287614553165574
+      },
+      {
+        "volumeLiters": 6.0,
+        "cumulativeTimeSec": 60.0,
+        "expectedPercolationMs": 0.0014859119135292199
+      },
+      {
+        "volumeLiters": 7.0,
+        "cumulativeTimeSec": 73.0,
+        "expectedPercolationMs": 0.0014248470403704849
+      },
+      {
+        "volumeLiters": 8.0,
+        "cumulativeTimeSec": 86.0,
+        "expectedPercolationMs": 0.0013822436404922975
+      },
+      {
+        "volumeLiters": 9.0,
+        "cumulativeTimeSec": 99.0,
+        "expectedPercolationMs": 0.0013508290122992905
+      },
+      {
+        "volumeLiters": 10.0,
+        "cumulativeTimeSec": 112.0,
+        "expectedPercolationMs": 0.001326707065651089
+      }
+    ],
+    "saturated": [
+      {
+        "volumeLiters": 1.0,
+        "cumulativeTimeSec": 12.0,
+        "expectedPercolationMs": 0.0012382599279410164
+      },
+      {
+        "volumeLiters": 2.0,
+        "cumulativeTimeSec": 24.0,
+        "expectedPercolationMs": 0.0012382599279410164
+      },
+      {
+        "volumeLiters": 3.0,
+        "cumulativeTimeSec": 36.0,
+        "expectedPercolationMs": 0.0012382599279410164
+      },
+      {
+        "volumeLiters": 4.0,
+        "cumulativeTimeSec": 47.0,
+        "expectedPercolationMs": 0.0012646058838546549
+      },
+      {
+        "volumeLiters": 5.0,
+        "cumulativeTimeSec": 58.0,
+        "expectedPercolationMs": 0.0012809585461458792
+      },
+      {
+        "volumeLiters": 6.0,
+        "cumulativeTimeSec": 70.0,
+        "expectedPercolationMs": 0.0012736387830250455
+      },
+      {
+        "volumeLiters": 7.0,
+        "cumulativeTimeSec": 84.0,
+        "expectedPercolationMs": 0.0012382599279410164
+      },
+      {
+        "volumeLiters": 8.0,
+        "cumulativeTimeSec": 98.0,
+        "expectedPercolationMs": 0.0012129893171667098
+      },
+      {
+        "volumeLiters": 9.0,
+        "cumulativeTimeSec": 110.0,
+        "expectedPercolationMs": 0.0012157461110693616
+      },
+      {
+        "volumeLiters": 10.0,
+        "cumulativeTimeSec": 122.0,
+        "expectedPercolationMs": 0.001217960584860016
+      }
+    ],
+    "provenance": {
+      "workbook": "Calcolo prove di infiltrazione SPALLETTI.xlsx",
+      "sha256": "83245f4b2364cde268f1e895a8b50aa8d0c7f0f36fae1a5d84cb34b3a7c27fca",
+      "sheet": "Infiltrabilità",
+      "metadataCells": {
+        "clientName": "B52",
+        "testCode": "G52",
+        "projectName": "B53",
+        "testDate": "G53",
+        "tubeRadiusM": "D56",
+        "waterTempC": "I57",
+        "testDepthM": "D57",
+        "expectedRt": "I56"
+      },
+      "unsaturatedRange": "B63:D72",
+      "saturatedRange": "G63:I72",
+      "minimumCells": [
+        "E74",
+        "J74"
+      ],
+      "notes": "Values extracted from original worksheet cells and cached formula results. Missing address, GPS, and soil bottom depth are not inferred."
+    }
+  },
+  {
+    "id": "benchmark-t4",
+    "testCode": "T4",
+    "projectName": "RHO (MI)",
+    "clientName": "SPALLETTI TRIVELLI GIUSEPPE, SPALLETTI TRIVELLI PIETRO e SPALLETTI TRIVELLI GIOVANNI MARIA",
+    "testDate": "2026-10-07",
+    "testDepthM": -1.55,
+    "soilBottomDepthM": null,
+    "address": "",
+    "gpsLat": "",
+    "gpsLng": "",
+    "gpsAccuracyM": null,
+    "tubeRadiusM": 0.1475,
+    "waterTempC": 19.4,
+    "expectedRt": 1.0150951515578106,
+    "expectedMinUnsaturatedMmh": 5244.394988926658,
+    "expectedMinSaturatedMmh": 4260.490796313869,
+    "unsaturated": [
+      {
+        "volumeLiters": 1.0,
+        "cumulativeTimeSec": 6.0,
+        "expectedPercolationMs": 0.0024765198558820327
+      },
+      {
+        "volumeLiters": 2.0,
+        "cumulativeTimeSec": 16.0,
+        "expectedPercolationMs": 0.0018573898919115248
+      },
+      {
+        "volumeLiters": 3.0,
+        "cumulativeTimeSec": 25.0,
+        "expectedPercolationMs": 0.0017830942962350639
+      },
+      {
+        "volumeLiters": 4.0,
+        "cumulativeTimeSec": 35.0,
+        "expectedPercolationMs": 0.001698185044033394
+      },
+      {
+        "volumeLiters": 5.0,
+        "cumulativeTimeSec": 45.0,
+        "expectedPercolationMs": 0.0016510132372546886
+      },
+      {
+        "volumeLiters": 6.0,
+        "cumulativeTimeSec": 55.0,
+        "expectedPercolationMs": 0.0016209948147591486
+      },
+      {
+        "volumeLiters": 7.0,
+        "cumulativeTimeSec": 67.0,
+        "expectedPercolationMs": 0.0015524452827917223
+      },
+      {
+        "volumeLiters": 8.0,
+        "cumulativeTimeSec": 78.0,
+        "expectedPercolationMs": 0.0015240122190043276
+      },
+      {
+        "volumeLiters": 9.0,
+        "cumulativeTimeSec": 90.0,
+        "expectedPercolationMs": 0.0014859119135292196
+      },
+      {
+        "volumeLiters": 10.0,
+        "cumulativeTimeSec": 102.0,
+        "expectedPercolationMs": 0.0014567763858129605
+      }
+    ],
+    "saturated": [
+      {
+        "volumeLiters": 1.0,
+        "cumulativeTimeSec": 9.0,
+        "expectedPercolationMs": 0.0016510132372546883
+      },
+      {
+        "volumeLiters": 2.0,
+        "cumulativeTimeSec": 18.0,
+        "expectedPercolationMs": 0.0016510132372546883
+      },
+      {
+        "volumeLiters": 3.0,
+        "cumulativeTimeSec": 32.0,
+        "expectedPercolationMs": 0.0013930424189336436
+      },
+      {
+        "volumeLiters": 4.0,
+        "cumulativeTimeSec": 45.0,
+        "expectedPercolationMs": 0.001320810589803751
+      },
+      {
+        "volumeLiters": 5.0,
+        "cumulativeTimeSec": 58.0,
+        "expectedPercolationMs": 0.0012809585461458792
+      },
+      {
+        "volumeLiters": 6.0,
+        "cumulativeTimeSec": 70.0,
+        "expectedPercolationMs": 0.0012736387830250455
+      },
+      {
+        "volumeLiters": 7.0,
+        "cumulativeTimeSec": 86.0,
+        "expectedPercolationMs": 0.0012094631854307602
+      },
+      {
+        "volumeLiters": 8.0,
+        "cumulativeTimeSec": 100.0,
+        "expectedPercolationMs": 0.0011887295308233758
+      },
+      {
+        "volumeLiters": 9.0,
+        "cumulativeTimeSec": 113.0,
+        "expectedPercolationMs": 0.0011834696656427414
+      },
+      {
+        "volumeLiters": 10.0,
+        "cumulativeTimeSec": 125.0,
+        "expectedPercolationMs": 0.0011887295308233758
+      }
+    ],
+    "provenance": {
+      "workbook": "Calcolo prove di infiltrazione SPALLETTI.xlsx",
+      "sha256": "83245f4b2364cde268f1e895a8b50aa8d0c7f0f36fae1a5d84cb34b3a7c27fca",
+      "sheet": "Infiltrabilità",
+      "metadataCells": {
+        "clientName": "B77",
+        "testCode": "G77",
+        "projectName": "B78",
+        "testDate": "G78",
+        "tubeRadiusM": "D81",
+        "waterTempC": "I82",
+        "testDepthM": "D82",
+        "expectedRt": "I81"
+      },
+      "unsaturatedRange": "B88:D97",
+      "saturatedRange": "G88:I97",
+      "minimumCells": [
+        "E99",
+        "J99"
+      ],
+      "notes": "Values extracted from original worksheet cells and cached formula results. Missing address, GPS, and soil bottom depth are not inferred."
+    }
+  }
+]

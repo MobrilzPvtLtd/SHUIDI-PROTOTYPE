@@ -1,22 +1,17 @@
-# Technology Stack and Architectural Rationale
+# SHUIDI v6.3.0 - Technology
 
-## 1. Prototype Phase Technology
-* Framework: Next.js 14+ (App Router architecture)
-* Language: TypeScript (strict mode enabled)
-* Styling: Tailwind CSS with industrial geotechnical color palette
-* Component Library: shadcn/ui (radix-ui primitives)
-* Animations and Motion: GSAP (GreenSock Animation Platform) for smooth data visualization and micro-interactions
-* Icons: Lucide React (standard clean vector iconography)
-* Visual Charts: Recharts / Chart.js for responsive touch curves
-* Hosting and CI/CD: Vercel (zero-configuration edge deployment)
+## Implemented browser prototype
 
-## 2. Production Mobile Application Target
-* Framework: Flutter (Dart 3.5+)
-* Target Platform: Android 10+ (API Level 29+), optimized for 10-inch rugged tablets and smartphones
-* Embedded Database: SQLite (via sqflite plugin) for 100% offline persistence
-* Hardware Access: geolocator plugin for device GPS coordinates
-* Vector Charting: fl_chart for canvas rendering
-* Document Engines:
-  - PDF Generation: pdf and printing plugins
-  - Excel Generation: syncfusion_flutter_xlsio
-* Licensing: Offline cryptographic HMAC-SHA256 tokens bound to Android Hardware ID
+- Next.js 15 App Router, React 19, TypeScript strict mode.
+- Tailwind CSS 4, local UI components, Lucide icons.
+- Recharts interactive graphs; fixed SVG print graphs.
+- Browser localStorage, Geolocation, Web Audio, Clipboard/Share, and Web Crypto APIs.
+- ECDSA P-256 signatures; public-key-only verification in the field application.
+- ESLint 9 with Next configuration; Node tests via tsx; Playwright Chromium browser checks.
+- Vercel configuration in [vercel.json](../vercel.json); no hosting migration.
+
+Exact resolved versions are in [package-lock.json](../package-lock.json). The project does not currently use GSAP, shadcn/Radix, Chart.js, or a server database.
+
+## Future Android product
+
+Flutter, SQLite, native GPS/device identity, offline PDF/XLSX generation, and a separately distributed owner signing tool remain the intended mobile architecture. Browser local storage and a demonstration device identifier do not establish a physical Android hardware binding. No service worker or guaranteed offline navigation is included in this prototype.

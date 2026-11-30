@@ -1,47 +1,20 @@
-# Feature Structure and Screen Layouts
+# SHUIDI v6.3.0 - Routes and Permissions
 
-## Screen Hierarchy
-1. Dashboard (/dashboard)
-   - Header: Universal BHC SHUIDI Navigation
-   - Stat Summary Cards (Total Tests, Design Rates, Active License)
-   - Recent Investigations Table
-   - Primary Action: 'New Infiltration Test'
-   - Secondary Action: 'Records Archive'
-   - Footer: Universal BHC Copyright and Metadata
+| Route | Actions and destination |
+| --- | --- |
+| `/` | Language/activation; create test; resume draft; archive; report; help. |
+| `/test/setup` | Metadata/GPS/configuration; proceed to `/test/run/[id]`; save or discard to home. |
+| `/test/setup?edit=[id]` | Load all configuration and metadata; recalculate both runs on save. |
+| `/test/setup?clone=[id]` | Copy site/configuration into an independent draft; require location/date/depth confirmation. |
+| `/test/run/[id]` | Dry/wet tabs; start/pause/resume; log/manual entry; undo; confirmed reset; analytics. |
+| `/test/analytics/[id]` | Minima/charts; PDF/CSV; summary sharing; next test at site. |
+| `/records` | Search code/site/client; All/Completed/Drafts filter; idempotent benchmark import; confirmed delete. |
+| `/records/[id]` | Metadata, minima, edit, live test, clone, export, confirmed delete. |
+| `/settings` | EN/IT; default diameter; buyer name/tax/accreditation. |
+| `/help` | Searchable bilingual field guide and print. |
+| `/license` | Device identifier; status; signed-token activation/renewal. No generator. |
+| `/owner-keygen` | Separate presentation surface with owner signing form. |
 
-2. Test Setup (/test/setup)
-   - Technical Data Resume Form
-   - GPS Coordinate Lock
-   - Tube Geometry (295 mm default or custom)
-   - Temperature Input and Dynamic Rt Calculation
-   - Step Matrix Setup
-   - Navigation: Proceed to Dry Test
+UNLICENSED blocks technician routes other than home, license, and help. EXPIRED blocks setup/live routes and all record mutations, while retaining archive, details, analytics, and exports. Both links and context mutation methods enforce these rules. Activation remains available. Demo controls live outside the application frame.
 
-3. Live Test Execution (/test/run)
-   - Tab 1: Dry Soil (Unsaturated)
-   - Tab 2: Wet Soil (Saturated)
-   - The 'Woah' Pit Stopwatch Button
-   - Live Measurement Table
-   - Real-Time Minimum Rate Badge
-   - Alert Flag: All Steps Completed Banner
-
-4. Engineering Analytics (/test/analytics)
-   - Volume vs. Time Curves
-   - Infiltration vs. Time Plateau Curves
-   - Governing Design Capacity Card
-   - Export Actions: PDF Certificate and XLSX Workbook
-
-5. Records Archive (/records)
-   - Search and Date Filters
-   - Historical Test List
-   - Detail View and Export
-
-6. License Manager (/license)
-   - Device Hardware ID Display
-   - BHC Key Generator Utility
-   - Activation Status
-
-7. Help and Manual (/help)
-   - Interactive Field Guide (EN/IT)
-   - Methodological References
-   - Printable PDF Guide
+Viewport switching changes CSS without remounting the current page, preserving unsaved form and timer state. Invalid edit/clone IDs show an archive recovery action. `/reviewer` and `/dashboard` are not application routes.
