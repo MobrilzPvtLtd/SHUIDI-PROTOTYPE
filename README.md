@@ -1313,3 +1313,4 @@ src/lib/geotech.ts (LicenseProfile.customLogoDataUrl, TestConfiguration.stepIncr
 - [x] `npm run lint`: exits 0 with `--max-warnings=0`.
 - [x] `npm run build`: Next.js production build exits 0 across all 10 routes.
 - [x] `npm run test:e2e` (`tests/browser/flows.spec.ts`): 2/2 Playwright tests pass against the production server, including Graph 1 scale (`10`), selective Share modal, and PrintChart axis legends.
+- [x] `./doc/SHUIDI_Complete_Walkthrough_And_Review_Guide.docx`: Regenerated for **v6.3.5** (`2026-12-01`) with 15 fresh `2560x1920` screenshots (plus full-page A4 print certificate), updated step descriptions, `BHC` -> `BMC` fix, and an Appendix containing the updated EN & IT Field Instruction Manual copy with review box.
