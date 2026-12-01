@@ -17,7 +17,7 @@ The timer derives elapsed time from a monotonic clock while running. Recorded cu
 
 ## Reports
 
-Analytics offers interactive Recharts graphs and CSV export. Browser print generates an A4 certificate with the BMC logo/letterhead for BMC profiles, or buyer-firm branding otherwise. Two fixed SVG charts render independently of hidden Recharts container dimensions. Tables retain all readings, with repeated headers and protected row breaks. CSV includes metadata, configuration, both runs, and minima; quotes and line breaks are escaped. CSV is not a native XLSX workbook. Sharing sends a summary, not a PDF attachment.
+Analytics offers interactive Recharts graphs (with volume Y-axis scaled consistently to total step volume) and CSV export. Browser print generates an A4 certificate with the BMC logo/letterhead for BMC profiles, or custom uploaded logo and buyer-firm branding otherwise. Two fixed SVG charts render independently of hidden Recharts container dimensions, with labeled X/Y axes, series legends, and integer step ticks. Tables retain all readings, with repeated headers and protected row breaks. CSV includes metadata, configuration, both runs, and minima; quotes and line breaks are escaped. CSV is not a native XLSX workbook. Sharing opens a modal where the user selects metadata, minima, dry/wet step tables, and/or CSV export for WhatsApp, Email, or system share.
 
 ## Licensing
 

@@ -72,13 +72,26 @@ function TestSetupContent() {
   );
 
   const [useDefaultSteps, setUseDefaultSteps] = useState(
-    existing ? existing.config.stepCount === 10 && existing.config.volumePerStepL === 1 : true
+    existing
+      ? existing.config.stepCount === 10 &&
+          existing.config.volumePerStepL === 1 &&
+          !existing.config.stepIncrementsL
+      : true
   );
   const [stepCount, setStepCount] = useState(
     String(existing?.config.stepCount ?? "10")
   );
   const [volPerStep, setVolPerStep] = useState(
     String(existing?.config.volumePerStepL ?? "1")
+  );
+  const [customPerStep, setCustomPerStep] = useState(
+    Boolean(existing?.config.stepIncrementsL?.length)
+  );
+  const [stepIncrements, setStepIncrements] = useState<string[]>(
+    existing?.config.stepIncrementsL?.map(String) ??
+      Array.from({ length: existing?.config.stepCount ?? 10 }, () =>
+        String(existing?.config.volumePerStepL ?? 1)
+      )
   );
 
   const [formError, setFormError] = useState<string | null>(null);
@@ -101,9 +114,20 @@ function TestSetupContent() {
       setUseDefaultTube(existing.config.tubeDiameterMm === 295);
       setCustomDiamMm(String(existing.config.tubeDiameterMm));
       setWaterTempC(String(existing.config.waterTempC));
-      setUseDefaultSteps(existing.config.stepCount === 10 && existing.config.volumePerStepL === 1);
+      setUseDefaultSteps(
+        existing.config.stepCount === 10 &&
+          existing.config.volumePerStepL === 1 &&
+          !existing.config.stepIncrementsL
+      );
       setStepCount(String(existing.config.stepCount));
       setVolPerStep(String(existing.config.volumePerStepL));
+      setCustomPerStep(Boolean(existing.config.stepIncrementsL?.length));
+      setStepIncrements(
+        existing.config.stepIncrementsL?.map(String) ??
+          Array.from({ length: existing.config.stepCount }, () =>
+            String(existing.config.volumePerStepL)
+          )
+      );
       setCloneConfirmed(false);
     }
   }, [source, cloneId, records.length]);
@@ -163,8 +187,23 @@ function TestSetupContent() {
       return null;
     }
 
+    let parsedIncrements: number[] | undefined;
+    if (!useDefaultSteps && customPerStep) {
+      const sliced = Array.from({ length: sCount }, (_, i) =>
+        Number(stepIncrements[i] ?? sVol)
+      );
+      if (sliced.some((v) => !Number.isFinite(v) || v <= 0)) {
+        setFormError(t["Steps must be between 1 and 50 with positive water volume."]);
+        return null;
+      }
+      parsedIncrements = sliced;
+    }
+
     if (!testDate || !testDepthM.trim() || !Number.isFinite(Number(testDepthM)) || (soilBottomDepthM.trim() && !Number.isFinite(Number(soilBottomDepthM)))) { setFormError(t.invalidMetadata); return null; }
-    if (existing && (existing.unsaturatedSteps.length || existing.saturatedSteps.length) && (sCount !== existing.config.stepCount || sVol !== existing.config.volumePerStepL)) { setFormError(t.lockedSteps); return null; }
+    const sameIncrements =
+      JSON.stringify(parsedIncrements ?? null) ===
+      JSON.stringify(existing?.config.stepIncrementsL ?? null);
+    if (existing && (existing.unsaturatedSteps.length || existing.saturatedSteps.length) && (sCount !== existing.config.stepCount || sVol !== existing.config.volumePerStepL || !sameIncrements)) { setFormError(t.lockedSteps); return null; }
     const dry = recalculateAndFlagMinimum(existing?.unsaturatedSteps ?? [], activeRadiusM, liveRt);
     const wet = recalculateAndFlagMinimum(existing?.saturatedSteps ?? [], activeRadiusM, liveRt);
     return {
@@ -189,6 +228,7 @@ function TestSetupContent() {
         viscosityRt: liveRt,
         stepCount: sCount,
         volumePerStepL: sVol,
+        ...(parsedIncrements ? { stepIncrementsL: parsedIncrements } : {}),
       },
       unsaturatedSteps: dry.updatedSteps,
       saturatedSteps: wet.updatedSteps,
@@ -232,7 +272,7 @@ function TestSetupContent() {
       )}
 
       {cloneId && <label className="block rounded-xl bg-amber-50 p-4 text-sm"><input type="checkbox" checked={cloneConfirmed} onChange={e => setCloneConfirmed(e.target.checked)} /> {t.confirmClone}</label>}
-      <form onSubmit={handleProceed} className="space-y-6">
+      <form noValidate onSubmit={handleProceed} className="space-y-6">
         {/* Step 1: Field Technical Resume */}
         <Card>
           <CardHeader className="bg-[#F8FAFC]">
@@ -303,8 +343,8 @@ function TestSetupContent() {
                 type="text"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                placeholder="Via Donati 48, Crema (CR)"
-                className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm"
+                placeholder={t["Enter site address / location..."]}
+                className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm bg-white"
               />
             </div>
 
@@ -469,37 +509,125 @@ function TestSetupContent() {
               />
               <span>{t.defaultSteps}</span>
             </label>
-            <div className="flex flex-wrap items-center gap-3">
-              <label className="flex items-center gap-2 cursor-pointer text-sm font-medium">
-                <input
-                  type="radio"
-                  checked={!useDefaultSteps}
-                  onChange={() => setUseDefaultSteps(false)}
-                />
-                <span>{t.customSteps}:</span>
-              </label>
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-[#475569]">{t["Steps:"]}</span>
-                <input
-                  type="number"
-                  min={1}
-                  max={50}
-                  disabled={useDefaultSteps}
-                  value={stepCount}
-                  onChange={(e) => setStepCount(e.target.value)}
-                  className="w-20 px-2.5 py-1.5 border border-[#CBD5E1] rounded-lg text-sm disabled:bg-[#F1F5F9]"
-                />
-                <span className="text-xs text-[#475569]">{t["Liters/Step:"]}</span>
-                <input
-                  type="number"
-                  step="0.5"
-                  min="0.1"
-                  disabled={useDefaultSteps}
-                  value={volPerStep}
-                  onChange={(e) => setVolPerStep(e.target.value)}
-                  className="w-20 px-2.5 py-1.5 border border-[#CBD5E1] rounded-lg text-sm disabled:bg-[#F1F5F9]"
-                />
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="flex items-center gap-2 cursor-pointer text-sm font-medium">
+                  <input
+                    type="radio"
+                    checked={!useDefaultSteps}
+                    onChange={() => setUseDefaultSteps(false)}
+                  />
+                  <span>{t.customSteps}:</span>
+                </label>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs text-[#475569]">{t["Steps:"]}</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={50}
+                    disabled={useDefaultSteps}
+                    value={stepCount}
+                    onChange={(e) => {
+                      const nextVal = e.target.value;
+                      setStepCount(nextVal);
+                      const count = Math.max(1, Math.min(50, Number(nextVal) || 1));
+                      setStepIncrements((prev) =>
+                        Array.from({ length: count }, (_, idx) => prev[idx] ?? volPerStep)
+                      );
+                    }}
+                    className="w-20 px-2.5 py-1.5 border border-[#CBD5E1] rounded-lg text-sm disabled:bg-[#F1F5F9]"
+                  />
+                  <span className="text-xs text-[#475569]">{t["Liters/Step:"]}</span>
+                  <div className="inline-flex items-center gap-1">
+                    <button
+                      type="button"
+                      disabled={useDefaultSteps}
+                      onClick={() => {
+                        const cur = Number(volPerStep) || 0.05;
+                        const next = Math.max(0.05, Math.round((cur - 0.05) * 100) / 100);
+                        setVolPerStep(String(next));
+                      }}
+                      className="px-2 py-1 border border-[#CBD5E1] rounded-lg text-xs font-bold bg-white disabled:opacity-50 cursor-pointer"
+                      aria-label="-0.05 L"
+                    >
+                      -0.05
+                    </button>
+                    <input
+                      type="number"
+                      step="0.05"
+                      min="0.01"
+                      disabled={useDefaultSteps}
+                      value={volPerStep}
+                      onChange={(e) => setVolPerStep(e.target.value)}
+                      className="w-20 px-2.5 py-1.5 border border-[#CBD5E1] rounded-lg text-sm disabled:bg-[#F1F5F9]"
+                    />
+                    <button
+                      type="button"
+                      disabled={useDefaultSteps}
+                      onClick={() => {
+                        const cur = Number(volPerStep) || 0;
+                        const next = Math.round((cur + 0.05) * 100) / 100;
+                        setVolPerStep(String(next));
+                      }}
+                      className="px-2 py-1 border border-[#CBD5E1] rounded-lg text-xs font-bold bg-white disabled:opacity-50 cursor-pointer"
+                      aria-label="+0.05 L"
+                    >
+                      +0.05
+                    </button>
+                  </div>
+                </div>
               </div>
+
+              {!useDefaultSteps && (
+                <div className="pl-6 space-y-2">
+                  <label className="inline-flex items-center gap-2 text-xs font-medium text-[#334155] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={customPerStep}
+                      onChange={(e) => {
+                        const checked = e.target.checked;
+                        setCustomPerStep(checked);
+                        if (checked) {
+                          const count = Math.max(1, Math.min(50, Number(stepCount) || 10));
+                          setStepIncrements((prev) =>
+                            Array.from({ length: count }, (_, idx) => prev[idx] ?? volPerStep)
+                          );
+                        }
+                      }}
+                    />
+                    <span>{t["Customize each step volume (L)"]}</span>
+                  </label>
+                  {customPerStep && (
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
+                      {Array.from(
+                        { length: Math.max(1, Math.min(50, Number(stepCount) || 1)) },
+                        (_, idx) => (
+                          <div key={idx} className="flex items-center gap-1">
+                            <span className="text-[11px] font-bold text-[#475569] w-6">
+                              S{idx + 1}
+                            </span>
+                            <input
+                              type="number"
+                              step="any"
+                              min="0.01"
+                              value={stepIncrements[idx] ?? volPerStep}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setStepIncrements((prev) => {
+                                  const next = [...prev];
+                                  next[idx] = val;
+                                  return next;
+                                });
+                              }}
+                              className="w-full px-2 py-1 border border-[#CBD5E1] rounded-lg text-xs"
+                            />
+                          </div>
+                        )
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           </CardContent>
         </Card>

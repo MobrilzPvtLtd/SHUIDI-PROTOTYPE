@@ -24,3 +24,36 @@ export function isBmcFirm(firmName: string): boolean {
     "BMC - La Boscarina Mining Consulting",
   ].some((name) => name.toLowerCase() === firmName.trim().toLowerCase());
 }
+
+/** Derives a short 2-3 character monogram from a firm name. */
+export function firmInitials(firmName: string): string {
+  const letters = firmName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 3)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+  return letters || "LAB";
+}
+
+/** Resolves the active logo image (custom upload, default BMC, or null for monogram) and badge text. */
+export function resolveFirmBranding(license: {
+  firmName: string;
+  customLogoText?: string;
+  customLogoDataUrl?: string;
+}) {
+  const bmc = isBmcFirm(license.firmName);
+  const badgeText =
+    license.customLogoText?.trim() || (bmc ? "BMC" : firmInitials(license.firmName));
+  const logoSrc = license.customLogoDataUrl
+    ? license.customLogoDataUrl
+    : bmc
+    ? BMC_BRANDING.logoPath
+    : null;
+  return {
+    isBmc: bmc && !license.customLogoDataUrl,
+    logoSrc,
+    badgeText,
+    alt: license.firmName || BMC_BRANDING.heading,
+  };
+}

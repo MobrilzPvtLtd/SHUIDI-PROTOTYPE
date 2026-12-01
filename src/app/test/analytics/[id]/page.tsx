@@ -1,6 +1,6 @@
 "use client";
 
-import React, { use } from "react";
+import React, { use, useState } from "react";
 import Link from "next/link";
 import {
   ResponsiveContainer,
@@ -19,14 +19,19 @@ import {
   ArrowLeft,
   CheckCircle2,
   Home,
+  Mail,
+  MessageCircle,
+  Copy,
 } from "lucide-react";
 import { useShuidi } from "@/context/ShuidiContext";
+import { getCumulativeVolumeForStep } from "@/lib/geotech";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import Image from "next/image";
-import { BMC_BRANDING, isBmcFirm } from "@/lib/branding";
+import { BMC_BRANDING, resolveFirmBranding } from "@/lib/branding";
 import { PrintChart } from "@/components/PrintChart";
 import { Badge } from "@/components/ui/Badge";
+import { Modal } from "@/components/ui/Modal";
 
 export default function TestAnalyticsPage({
   params,
@@ -35,6 +40,13 @@ export default function TestAnalyticsPage({
 }) {
   const { id } = use(params);
   const { getRecordById, license, t, isHydrated, canMutate } = useShuidi();
+
+  const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [shareMeta, setShareMeta] = useState(true);
+  const [shareRates, setShareRates] = useState(true);
+  const [shareDry, setShareDry] = useState(false);
+  const [shareWet, setShareWet] = useState(false);
+  const [shareCsv, setShareCsv] = useState(false);
 
   const record = getRecordById(id);
 
@@ -79,7 +91,22 @@ export default function TestAnalyticsPage({
     };
   });
 
-  const handleExportCsvExcel = () => {
+  const plannedMaxVol = getCumulativeVolumeForStep(
+    record.config,
+    record.config.stepCount
+  );
+  const recordedMaxVol = Math.max(
+    0,
+    ...record.unsaturatedSteps.map((s) => s.volumeLiters),
+    ...record.saturatedSteps.map((s) => s.volumeLiters)
+  );
+  const volumeAxisMax = Math.max(plannedMaxVol, recordedMaxVol, 1);
+  const volumeTicks = [0, 0.2, 0.4, 0.6, 0.8, 1].map((f) =>
+    Number((volumeAxisMax * f).toFixed(2))
+  );
+  const branding = resolveFirmBranding(license);
+
+  const buildCsvBlob = () => {
     const rows = [
       [t["SHUIDI Soil Infiltration & Percolation Report"], license.firmName],
       [t["Tax ID / Accreditation"], `${license.taxId} | ${license.accreditation}`],
@@ -114,8 +141,18 @@ export default function TestAnalyticsPage({
       ]),
     ];
 
-    const csvContent = "\uFEFF" + rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '\"\"')}"`).join(",")).join("\r\n");
-    const encodedUri = URL.createObjectURL(new Blob([csvContent], { type: "text/csv;charset=utf-8" }));
+    const csvContent =
+      "\uFEFF" +
+      rows
+        .map((row) =>
+          row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")
+        )
+        .join("\r\n");
+    return new Blob([csvContent], { type: "text/csv;charset=utf-8" });
+  };
+
+  const handleExportCsvExcel = () => {
+    const encodedUri = URL.createObjectURL(buildCsvBlob());
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
     link.setAttribute("download", `SHUIDI_${record.testCode.replace(/\s+/g, "_")}.csv`);
@@ -125,20 +162,85 @@ export default function TestAnalyticsPage({
     URL.revokeObjectURL(encodedUri);
   };
 
-  const handleShare = async () => {
-    const shareText = `SHUIDI Field Report - ${record.testCode} (${record.projectName})\nDry Min: ${
-      record.minUnsaturatedMmh?.toFixed(2) ?? "N/A"
-    } mm/h | Wet Min: ${record.minSaturatedMmh?.toFixed(2) ?? "N/A"} mm/h`;
+  const buildShareText = () => {
+    const parts: string[] = [`SHUIDI - ${record.testCode} (${record.projectName})`];
+    if (shareMeta) {
+      parts.push(
+        `${t["Client"]}: ${record.clientName}`,
+        `${t["Date"]}: ${record.testDate}`,
+        `${t["Address"]}: ${record.address || "--"}`,
+        `${t["GPS Coordinates"]}: ${record.gpsLat || "--"}, ${record.gpsLng || "--"}`,
+        `${t["Test / Soil Bottom Depth"]}: ${record.testDepthM} m / ${record.soilBottomDepthM ?? "--"} m`,
+        `${t["Tube & Water Temp"]}: ${record.config.tubeDiameterMm} mm | ${record.config.waterTempC} C (Rt=${record.config.viscosityRt.toFixed(4)})`
+      );
+    }
+    if (shareRates) {
+      parts.push(
+        `${t["Unsaturated Minimum (Dry)"]}: ${record.minUnsaturatedMmh?.toFixed(2) ?? "N/A"} mm/h`,
+        `${t["Saturated Minimum (Governing Design Value)"]}: ${record.minSaturatedMmh?.toFixed(2) ?? "N/A"} mm/h`
+      );
+    }
+    if (shareDry && record.unsaturatedSteps.length) {
+      parts.push(
+        `\n${t["UNSATURATED (DRY) RUN"]}:`,
+        ...record.unsaturatedSteps.map(
+          (s) =>
+            `S${s.stepNumber}: ${s.volumeLiters} L @ ${s.cumulativeTimeSec}s -> ${s.infiltrationMmh.toFixed(2)} mm/h`
+        )
+      );
+    }
+    if (shareWet && record.saturatedSteps.length) {
+      parts.push(
+        `\n${t["SATURATED (WET) RUN"]}:`,
+        ...record.saturatedSteps.map(
+          (s) =>
+            `S${s.stepNumber}: ${s.volumeLiters} L @ ${s.cumulativeTimeSec}s -> ${s.infiltrationMmh.toFixed(2)} mm/h`
+        )
+      );
+    }
+    return parts.join("\n");
+  };
 
+  const handleShareWhatsApp = () => {
+    if (shareCsv) handleExportCsvExcel();
+    const text = buildShareText();
+    window.open(
+      `https://wa.me/?text=${encodeURIComponent(text)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  };
+
+  const handleShareEmail = () => {
+    if (shareCsv) handleExportCsvExcel();
+    const text = buildShareText();
+    const subject = `SHUIDI Report - ${record.testCode} (${record.projectName})`;
+    window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+  };
+
+  const handleShareSystemOrCopy = async () => {
+    const shareText = buildShareText();
     if (navigator.share) {
       try {
-        await navigator.share({
+        const shareData: ShareData = {
           title: `SHUIDI Report ${record.testCode}`,
           text: shareText,
-        });
+        };
+        if (shareCsv && typeof File !== "undefined") {
+          const csvFile = new File(
+            [buildCsvBlob()],
+            `SHUIDI_${record.testCode.replace(/\s+/g, "_")}.csv`,
+            { type: "text/csv" }
+          );
+          if (navigator.canShare?.({ files: [csvFile] })) {
+            shareData.files = [csvFile];
+          }
+        }
+        await navigator.share(shareData);
         return;
       } catch {}
     }
+    if (shareCsv) handleExportCsvExcel();
     navigator.clipboard?.writeText(shareText);
     alert(t["Report summary copied to clipboard for WhatsApp / Email sharing."]);
   };
@@ -219,7 +321,12 @@ export default function TestAnalyticsPage({
                   domain={["auto", "auto"]}
                   tick={{ fontSize: 10 }}
                 />
-                <YAxis dataKey="volume" tick={{ fontSize: 10 }} />
+                <YAxis
+                  dataKey="volume"
+                  domain={[0, volumeAxisMax]}
+                  ticks={volumeTicks}
+                  tick={{ fontSize: 10 }}
+                />
                 <Tooltip />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
                 <Line
@@ -308,7 +415,7 @@ export default function TestAnalyticsPage({
             variant="secondary"
             size="lg"
             className="w-full"
-            onClick={handleShare}
+            onClick={() => setShareModalOpen(true)}
           >
             <Share2 className="w-4 h-4" />
             <span>{t.shareReport}</span>
@@ -325,7 +432,7 @@ export default function TestAnalyticsPage({
       {/* DEDICATED A4 PRINTABLE PDF CERTIFICATE (Visible ONLY when printing / exporting PDF) */}
       <div className="certificate hidden print:block text-black text-xs space-y-5">
         <div className="border-b-2 border-[#0A4D94] pb-3 flex justify-between items-start gap-4">
-          {isBmcFirm(license.firmName) ? (
+          {branding.isBmc ? (
             <div className="flex items-center gap-4">
               <Image src={BMC_BRANDING.logoPath} alt="La Boscarina" width={58} height={67} unoptimized />
               <div>
@@ -335,13 +442,18 @@ export default function TestAnalyticsPage({
               </div>
             </div>
           ) : (
-            <div>
-              <h1 className="text-xl font-bold text-[#0A4D94]">
-                {license.firmName}
-              </h1>
-              <p className="text-[11px] text-slate-600">
-                {license.taxId} | {license.accreditation}
-              </p>
+            <div className="flex items-center gap-4">
+              {branding.logoSrc && (
+                <Image src={branding.logoSrc} alt={branding.alt} width={58} height={67} unoptimized />
+              )}
+              <div>
+                <h1 className="text-xl font-bold text-[#0A4D94]">
+                  {license.firmName}
+                </h1>
+                <p className="text-[11px] text-slate-600">
+                  {license.taxId} | {license.accreditation}
+                </p>
+              </div>
             </div>
           )}
           <div className="text-right shrink-0">
@@ -444,10 +556,91 @@ export default function TestAnalyticsPage({
             </tbody>
           </table>
         </div>
-        <PrintChart dry={record.unsaturatedSteps} wet={record.saturatedSteps} title={t.graph1Title} dryLabel={t.dryTab} wetLabel={t.wetTab}/>
-        <PrintChart dry={record.unsaturatedSteps} wet={record.saturatedSteps} rate title={t.graph2Title} dryLabel={t.dryTab} wetLabel={t.wetTab}/>
-        <footer className="border-t pt-3 text-[9px]">{isBmcFirm(license.firmName) ? BMC_BRANDING.footer : `${license.firmName} | ${license.taxId} | ${license.accreditation}`}</footer>
+        <PrintChart
+          dry={record.unsaturatedSteps}
+          wet={record.saturatedSteps}
+          title={t.graph1Title}
+          dryLabel={t.dryTab}
+          wetLabel={t.wetTab}
+          xLabel={t["Cumulative Time (s)"]}
+          yLabel={t["Volume (L)"]}
+          maxYOverride={volumeAxisMax}
+        />
+        <PrintChart
+          dry={record.unsaturatedSteps}
+          wet={record.saturatedSteps}
+          rate
+          title={t.graph2Title}
+          dryLabel={t.dryTab}
+          wetLabel={t.wetTab}
+          xLabel={t["Step"]}
+          yLabel={t["Infiltrability (mm/h)"]}
+          stepCount={record.config.stepCount}
+        />
+        <footer className="border-t pt-3 text-[9px]">{branding.isBmc ? BMC_BRANDING.footer : `${license.firmName} | ${license.taxId} | ${license.accreditation}`}</footer>
       </div>
+
+      {/* Share Options Modal */}
+      <Modal
+        open={shareModalOpen}
+        onClose={() => setShareModalOpen(false)}
+        title={t["Share Report"]}
+      >
+        <div className="space-y-4">
+          <p className="text-xs text-[#475569] font-medium">
+            {t["Choose what to include when sharing"]}
+          </p>
+          <div className="space-y-2 text-sm">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked={shareMeta} onChange={(e) => setShareMeta(e.target.checked)} />
+              <span>{t["Site & Technical Metadata"]}</span>
+            </label>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked={shareRates} onChange={(e) => setShareRates(e.target.checked)} />
+              <span>{t["Governing Minimum Rates"]}</span>
+            </label>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked={shareDry} onChange={(e) => setShareDry(e.target.checked)} />
+              <span>{t["Dry Soil Step Measurements"]}</span>
+            </label>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked={shareWet} onChange={(e) => setShareWet(e.target.checked)} />
+              <span>{t["Saturated Soil Step Measurements"]}</span>
+            </label>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked={shareCsv} onChange={(e) => setShareCsv(e.target.checked)} />
+              <span>{t["Include CSV Attachment / Download"]}</span>
+            </label>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-[#475569] mb-1">
+              {t["Preview"]}
+            </label>
+            <textarea
+              readOnly
+              rows={5}
+              value={buildShareText()}
+              className="w-full px-3 py-2 border border-[#CBD5E1] rounded-xl text-xs font-mono bg-[#F8FAFC]"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-2">
+            <Button type="button" variant="success" onClick={handleShareWhatsApp}>
+              <MessageCircle className="w-4 h-4" />
+              <span>{t["Share via WhatsApp"]}</span>
+            </Button>
+            <Button type="button" variant="primary" onClick={handleShareEmail}>
+              <Mail className="w-4 h-4" />
+              <span>{t["Share via Email"]}</span>
+            </Button>
+            <Button type="button" variant="outline" onClick={handleShareSystemOrCopy}>
+              <Copy className="w-4 h-4" />
+              <span>{t["Copy / System Share"]}</span>
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </>
   );
 }

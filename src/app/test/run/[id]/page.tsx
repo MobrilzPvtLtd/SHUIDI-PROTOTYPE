@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useShuidi } from "@/context/ShuidiContext";
 import {
+  getCumulativeVolumeForStep,
   recalculateAndFlagMinimum,
   StepReading,
   TestCondition,
@@ -48,6 +49,7 @@ export default function LiveTestRunPage({
   const [manualMin, setManualMin] = useState("0");
   const [manualSec, setManualSec] = useState("10");
   const [manualErr, setManualErr] = useState<string | null>(null);
+  const [stepOrderMode, setStepOrderMode] = useState<"auto" | "newest" | "review">("auto");
 
   useEffect(() => {
     const key = `${id}:${activeTab}`;
@@ -91,6 +93,11 @@ export default function LiveTestRunPage({
       : record.saturatedSteps;
   const totalRequired = record.config.stepCount;
   const isCompleted = currentSteps.length >= totalRequired;
+  const isReviewOrder =
+    stepOrderMode === "review" || (stepOrderMode === "auto" && isCompleted);
+  const displayedSteps = isReviewOrder
+    ? currentSteps
+    : [...currentSteps].reverse();
   const nextStepNum = currentSteps.length + 1;
   const currentMinMmh =
     activeTab === "UNSATURATED"
@@ -112,7 +119,7 @@ export default function LiveTestRunPage({
         ? currentSteps[currentSteps.length - 1].cumulativeTimeSec
         : 0;
     const safeSec = Math.max(lastSec + 1, Math.round(cumulSec));
-    const vol = nextStepNum * record.config.volumePerStepL;
+    const vol = getCumulativeVolumeForStep(record.config, nextStepNum);
 
     const nextRaw: StepReading[] = [
       ...currentSteps,
@@ -253,6 +260,7 @@ export default function LiveTestRunPage({
     if (tab === activeTab) return;
     setRunning(false);
     setElapsedMs(0);
+    setStepOrderMode("auto");
     setActiveTab(tab);
   };
 
@@ -440,32 +448,31 @@ export default function LiveTestRunPage({
 
       <Button variant="outline" disabled={!canMutate || !currentSteps.length} onClick={handleUndo}>{t.undoLastStep}</Button>
 
-      {/* Governing Minimum Card */}
-      <Card className="border-2 border-[#16A34A]">
-        <CardContent className="flex items-center justify-between py-3">
-          <div>
-            <p className="text-[10px] font-bold uppercase text-[#15803D]">{t["Lowest Rate ("]}{activeTab === "UNSATURATED" ? t["Dry"] : t["Wet"]})
-            </p>
-            <p className="text-xl font-bold text-[#16A34A] tabular-nums">
-              {currentMinMmh ? `${currentMinMmh.toFixed(2)} mm/h` : "--"}
-            </p>
-          </div>
-          <Badge variant="success">{t["Design Value"]}</Badge>
-        </CardContent>
-      </Card>
-
-      {/* Compact Mobile Step Table (Zero Overflow) */}
+      {/* Compact Mobile Step Table Close to Stopwatch */}
       <Card>
-        <CardHeader className="bg-[#F8FAFC] flex items-center justify-between py-2.5">
+        <CardHeader className="bg-[#F8FAFC] flex items-center justify-between gap-2 py-2.5">
           <h2 className="text-xs font-bold text-[#0F172A]">{t["Steps ("]}{currentSteps.length} / {totalRequired})
           </h2>
-          <span className="text-[11px] text-[#475569]">{t["Auto-saved"]}</span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                setStepOrderMode(isReviewOrder ? "newest" : "review")
+              }
+              className="text-[11px] font-semibold text-[#0A4D94] bg-[#E0F2FE] px-2 py-0.5 rounded-md cursor-pointer"
+            >
+              {isReviewOrder
+                ? t["Review Order (1->10)"]
+                : t["Newest First (10->1)"]}
+            </button>
+            <span className="text-[11px] text-[#475569] hidden sm:inline">{t["Auto-saved"]}</span>
+          </div>
         </CardHeader>
         <div className="divide-y divide-[#E2E8F0] text-xs tabular-nums">
-          {currentSteps.length === 0 ? (
+          {displayedSteps.length === 0 ? (
             <div className="py-8 text-center text-[#475569] px-4">{t["Tap START TEST TIMER or Min/Sec to log Step 1."]}</div>
           ) : (
-            currentSteps.map((s) => (
+            displayedSteps.map((s) => (
               <div
                 key={s.stepNumber}
                 className={`px-3.5 py-2.5 flex items-center justify-between gap-2 ${
@@ -478,7 +485,7 @@ export default function LiveTestRunPage({
                   </span>
                   <div>
                     <div className="text-[#0F172A]">
-                      {s.volumeLiters.toFixed(1)} L @ {s.cumulativeTimeSec}s
+                      {Number(s.volumeLiters.toFixed(2))} L @ {s.cumulativeTimeSec}s
                     </div>
                     <div className="text-[10px] text-[#475569] font-mono">
                       {s.percolationMs.toExponential(2)} m/s
@@ -497,6 +504,20 @@ export default function LiveTestRunPage({
             ))
           )}
         </div>
+      </Card>
+
+      {/* Governing Minimum Card */}
+      <Card className="border-2 border-[#16A34A]">
+        <CardContent className="flex items-center justify-between py-3">
+          <div>
+            <p className="text-[10px] font-bold uppercase text-[#15803D]">{t["Lowest Rate ("]}{activeTab === "UNSATURATED" ? t["Dry"] : t["Wet"]})
+            </p>
+            <p className="text-xl font-bold text-[#16A34A] tabular-nums">
+              {currentMinMmh ? `${currentMinMmh.toFixed(2)} mm/h` : "--"}
+            </p>
+          </div>
+          <Badge variant="success">{t["Design Value"]}</Badge>
+        </CardContent>
       </Card>
 
       {/* Bottom CTAs */}
@@ -557,7 +578,10 @@ export default function LiveTestRunPage({
             <Button
               variant="outline"
               className="w-full"
-              onClick={() => setAlertModalOpen(false)}
+              onClick={() => {
+                setStepOrderMode("review");
+                setAlertModalOpen(false);
+              }}
             >{t["Review Steps"]}</Button>
           </div>
         </div>

@@ -46,12 +46,18 @@ test('Activation guards, benchmark import, clone/edit, undo, and read-only expor
   await page.getByRole('link',{name:'Open Record'}).last().click();
   await expect(page.getByRole('button',{name:'Edit Technical Resume'})).toBeDisabled();
   await page.getByRole('button',{name:'Analytics & PDF / CSV Export'}).click();
+  await expect(page.getByText('10', { exact: true }).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Share via WhatsApp / Email' }).click();
+  await expect(page.getByText('Choose what to include when sharing')).toBeVisible();
+  await page.getByRole('button', { name: 'Close modal' }).click();
   const download = page.waitForEvent('download');
   await page.getByRole('button',{name:'Export CSV (Excel-compatible)'}).click();
   expect((await download).suggestedFilename()).toContain('.csv');
   await page.emulateMedia({media:'print'});
   await expect(page.locator('.certificate')).toBeVisible();
   await expect(page.locator('.certificate svg')).toHaveCount(2);
+  await expect(page.locator('.certificate svg').first().getByText('Volume (L)')).toBeVisible();
+  await expect(page.locator('.certificate svg').nth(1).getByText('Infiltrability (mm/h)')).toBeVisible();
   await expect(page.locator('.certificate img')).toBeVisible();
   await page.pdf({path:'test-results/certificate.pdf',format:'A4'});
 });

@@ -18,6 +18,7 @@ export interface TestConfiguration {
   viscosityRt: number;
   stepCount: number;
   volumePerStepL: number;
+  stepIncrementsL?: number[];
 }
 
 export interface FieldTestRecord {
@@ -52,6 +53,22 @@ export interface LicenseProfile {
   taxId: string;
   accreditation: string;
   customLogoText: string;
+  customLogoDataUrl?: string;
+}
+
+/** Computes cumulative liters poured up to a 1-based step number. */
+export function getCumulativeVolumeForStep(
+  config: Pick<TestConfiguration, "volumePerStepL" | "stepIncrementsL">,
+  stepNumber: number
+): number {
+  if (config.stepIncrementsL && config.stepIncrementsL.length >= stepNumber) {
+    let total = 0;
+    for (let i = 0; i < stepNumber; i++) {
+      total += config.stepIncrementsL[i];
+    }
+    return Number(total.toFixed(4));
+  }
+  return Number((stepNumber * config.volumePerStepL).toFixed(4));
 }
 
 /**

@@ -6,7 +6,7 @@ import {
   INITIAL_SEED_RECORDS,
   LicenseProfile,
 } from "@/lib/geotech";
-import { BMC_BRANDING } from "@/lib/branding";
+import { BMC_BRANDING, isBmcFirm } from "@/lib/branding";
 import { validationBenchmarks } from "@/lib/benchmarks";
 import { DEMO_MODE, verifyLicense, trustedPublicKey, licenseStatus } from "@/lib/licensing";
 import { DICTIONARY, Lang } from "@/lib/i18n";
@@ -132,7 +132,17 @@ export function ShuidiProvider({ children }: { children: React.ReactNode }) {
   };
 
   const updateLicense = (partial: Partial<LicenseProfile>) => {
-    const next = { ...license, firmName: partial.firmName ?? license.firmName, taxId: partial.taxId ?? license.taxId, accreditation: partial.accreditation ?? license.accreditation, customLogoText: partial.customLogoText ?? license.customLogoText };
+    const next = {
+      ...license,
+      firmName: partial.firmName ?? license.firmName,
+      taxId: partial.taxId ?? license.taxId,
+      accreditation: partial.accreditation ?? license.accreditation,
+      customLogoText: partial.customLogoText ?? license.customLogoText,
+      customLogoDataUrl:
+        partial.customLogoDataUrl !== undefined
+          ? partial.customLogoDataUrl
+          : license.customLogoDataUrl,
+    };
     setLicense(next);
     try {
       localStorage.setItem("shuidi_license_v4", JSON.stringify(next));
@@ -141,7 +151,24 @@ export function ShuidiProvider({ children }: { children: React.ReactNode }) {
 
   const activateLicense = async (token: string) => {
     const payload = await verifyLicense(token.trim(), license.deviceId, trustedPublicKey());
-    const next = { ...license, activationKey: token.trim(), firmName: payload.firmName, licenseType: payload.licenseType, expiryDate: payload.expiryDate ?? "", status: licenseStatus(payload) };
+    const nextLogoText =
+      !isBmcFirm(payload.firmName) && license.customLogoText === "BMC"
+        ? payload.firmName
+            .split(/\s+/)
+            .filter(Boolean)
+            .slice(0, 3)
+            .map((w) => w[0]?.toUpperCase() ?? "")
+            .join("") || "LAB"
+        : license.customLogoText;
+    const next = {
+      ...license,
+      activationKey: token.trim(),
+      firmName: payload.firmName,
+      licenseType: payload.licenseType,
+      expiryDate: payload.expiryDate ?? "",
+      status: licenseStatus(payload),
+      customLogoText: nextLogoText,
+    };
     setLicense(next);
     localStorage.setItem("shuidi_license_v4", JSON.stringify(next));
   };

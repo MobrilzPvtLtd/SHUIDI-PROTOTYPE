@@ -10,15 +10,15 @@ const MANUAL_SECTIONS = {
   EN: [
     {
       title: "1. Infiltrometer Tube Setup & Geometry",
-      body: "Insert the testing ring vertically into the prepared soil pit at the target depth (Quota di prova). The standard BMC ring internal diameter is 295 mm (radius 0.1475 m). If adopting a different internal diameter, select 'Custom Diameter' on the Test Setup screen so cross-sectional area (pi * r^2) updates automatically.",
+      body: "Drive the testing tube vertically into the prepared soil pit at the target depth. The standard internal tube diameter is 295 mm (radius 0.1475 m). If adopting a different internal diameter, select 'Custom Diameter' on the Test Setup screen so cross-sectional area (pi * r^2) updates automatically.",
     },
     {
       title: "2. Water Temperature & Viscosity Correction (Rt)",
-      body: "Measure the water temperature inside the supply canister using a calibrated field thermometer. Enter the temperature in degrees Celsius (1 C to 50 C). SHUIDI automatically applies the temperature-viscosity correction factor: Rt = (2.2902 * 0.9842^T) / (T^0.1702).",
+      body: "Measure the test water temperature inside the supply canister using a portable thermometer. Enter the temperature in degrees Celsius (1 °C to 50 °C). SHUIDI automatically applies the temperature-viscosity correction factor: Rt = (2.2902 * 0.9842^T) / (T^0.1702).",
     },
     {
-      title: "3. Dual Testing Workflow (Unsaturated vs. Saturated)",
-      body: "Regional geotechnical legislation requires running the test under both Unsaturated (Dry Soil) and Saturated (Wet Soil) conditions. Complete the Dry Soil test first, perform the required pre-soaking interval, and then execute the Saturated Soil test.",
+      title: "3. Dual Testing Procedure (Unsaturated vs. Saturated)",
+      body: "Regional legislation requires running the test under both Unsaturated (Dry Soil) and Saturated (Wet Soil) conditions. Complete the Dry Soil test first, perform the required pre-soaking, and then execute the Saturated Soil test.",
     },
     {
       title: "4. Using the Pit 'Woah' Stopwatch",
@@ -28,19 +28,19 @@ const MANUAL_SECTIONS = {
   IT: [
     {
       title: "1. Posizionamento Tubo Infiltrometro e Geometria",
-      body: "Inserire l'anello infiltrometrico verticalmente nello scavo alla quota di prova prevista. Il diametro interno standard BMC e di 295 mm (raggio 0.1475 m). Se si utilizza un diametro differente, selezionare 'Diametro Personalizzato' nella schermata iniziale per ricalcolare automaticamente la sezione (pi * r^2).",
+      body: "Inserire il tubo infiltrometrico verticalmente nello scavo alla quota per la prova. Il diametro interno standard del tubo è di 295 mm (raggio 0.1475 m). Se si utilizza un diametro differente, selezionare 'Diametro Personalizzato' nella schermata iniziale per ricalcolare automaticamente la sezione (pi * r^2).",
     },
     {
-      title: "2. Temperatura dell'Acqua e Correzione Viscosita (Rt)",
-      body: "Misurare la temperatura dell'acqua nella tanica con un termometro da campo. Inserire il valore in gradi Celsius (da 1 C a 50 C). SHUIDI calcola automaticamente il fattore di correzione viscosita: Rt = (2.2902 * 0.9842^T) / (T^0.1702).",
+      title: "2. Temperatura dell'Acqua e Correzione Viscosità (Rt)",
+      body: "Misurare la temperatura dell'acqua usata per l'esecuzione delle prove nella tanica con un termometro portatile. Inserire il valore in gradi Celsius (da 1 °C a 50 °C). SHUIDI calcola automaticamente il fattore di correzione viscosità relativo alla temperatura: Rt = (2.2902 * 0.9842^T) / (T^0.1702).",
     },
     {
       title: "3. Doppia Procedura (Suolo Insaturo e Saturo)",
-      body: "La normativa geotecnica vigente richiede l'esecuzione della prova sia in condizioni insature (suolo secco) sia in condizioni sature (suolo umido). Eseguire prima la prova su suolo secco, effettuare la saturazione prevista e procedere con la prova satura.",
+      body: "La normativa geotecnica vigente richiede l'esecuzione della prova sia in condizioni insature (suolo asciutto) sia in condizioni sature (suolo saturo). Eseguire prima la prova su suolo asciutto, effettuare la saturazione del terreno e procedere con la prova satura.",
     },
     {
       title: "4. Utilizzo del Cronometro da Campo",
-      body: "Quando l'operatore nello scavo segnala il raggiungimento del livello, l'operatore in superficie preme il grande pulsante verde REGISTRA FASE. Il tempo cumulativo viene salvato istantaneamente. Al completamento dell'ultima fase, un avviso blocca il timer ed evidenzia l'infiltrabilita minima di progetto (mm/h).",
+      body: "Quando l'operatore nello scavo segnala il raggiungimento del livello prefissato, l'operatore in superficie preme il grande pulsante verde REGISTRA FASE. Il tempo cumulativo viene salvato istantaneamente. Al completamento dell'ultima fase, un avviso blocca il timer ed evidenzia l'infiltrabilità minima di progetto tra tutte quelle registrate (mm/h).",
     },
   ],
 };

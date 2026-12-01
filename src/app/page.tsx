@@ -19,7 +19,7 @@ import {
   Calendar,
 } from "lucide-react";
 import { useShuidi } from "@/context/ShuidiContext";
-import { BMC_BRANDING } from "@/lib/branding";
+import { BMC_BRANDING, resolveFirmBranding } from "@/lib/branding";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
 import { DEMO_MODE } from "@/lib/licensing";
@@ -61,6 +61,7 @@ export default function AndroidHomePage() {
   const draftTests = records.filter((r) => r.status === "DRAFT");
   const isUnlicensed = license.status === "UNLICENSED";
   const isBlocked = license.status !== "ACTIVE";
+  const branding = resolveFirmBranding(license);
 
   const handleCopyId = () => {
     navigator.clipboard?.writeText(license.deviceId);
@@ -84,18 +85,26 @@ export default function AndroidHomePage() {
         <Card className="border-2 border-[#0A4D94]">
           <div className="bg-[#0A4D94] text-white text-center py-5 px-4">
             <div className="w-16 h-16 rounded-2xl bg-white p-1.5 flex items-center justify-center mx-auto mb-2.5 shadow-sm overflow-hidden">
-              <Image
-                src={BMC_BRANDING.logoPath}
-                alt={BMC_BRANDING.heading}
-                width={56}
-                height={64}
-                className="w-full h-full object-contain"
-                unoptimized
-              />
+              {branding.logoSrc ? (
+                <Image
+                  src={branding.logoSrc}
+                  alt={branding.alt}
+                  width={56}
+                  height={64}
+                  className="w-full h-full object-contain"
+                  unoptimized
+                />
+              ) : (
+                <span className="text-lg font-extrabold text-[#0A4D94]">
+                  {branding.badgeText}
+                </span>
+              )}
             </div>
             <h1 className="text-xl font-bold tracking-wide">SHUIDI</h1>
             <p className="text-xs text-blue-100 mt-0.5">
-              {BMC_BRANDING.firmName} - {BMC_BRANDING.professional}
+              {branding.isBmc
+                ? `${BMC_BRANDING.firmName} - ${BMC_BRANDING.professional}`
+                : license.firmName}
             </p>
           </div>
 
@@ -242,12 +251,19 @@ export default function AndroidHomePage() {
         </div>
       )}
 
-      {/* Recent Field Investigations */}
+      {/* Recent Field Investigations (max 5) */}
       <Card>
         <CardHeader className="flex items-center justify-between bg-[#F8FAFC]">
-          <h2 className="text-sm font-bold text-[#0F172A]">
-            {t.recentTests} ({records.length})
-          </h2>
+          <div>
+            <h2 className="text-sm font-bold text-[#0F172A]">
+              {t.recentTests} ({Math.min(5, records.length)}/{records.length})
+            </h2>
+            {records.length > 5 && (
+              <p className="text-[11px] text-[#475569]">
+                {t["Max 5 recent investigations shown on Home"]}
+              </p>
+            )}
+          </div>
           <Link
             href="/records"
             className="text-xs font-semibold text-[#0A4D94] hover:underline shrink-0 whitespace-nowrap"

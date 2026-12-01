@@ -1256,3 +1256,60 @@ The supplied logo, BMC letterhead and vCard are integrated. The browser prototyp
 | :--- | :--- | :--- | :--- |
 | **v6.3.1** | 2026-11-30 | Antigravity AI | Rendered `./public/assets/logo-bmc.png` and `La Boscarina Mining Consulting` / `Dott. Geol. Mario Lunghi` branding in `./src/components/layout/UniversalLayout.tsx` (Top App Bar) and `./src/app/page.tsx` (Splash Screen and Activation Gate), and normalized `./src/lib/branding.ts` to standard keyboard ASCII characters. |
 | **v6.3.2** | 2026-11-30 | Antigravity AI | Deduplicated the printable PDF letterhead header in `./src/app/test/analytics/[id]/page.tsx` so BMC certificates show the `LA BOSCARINA` letterhead once while third-party licensees retain custom firm branding; verified `vercel.json`, `.gitignore`, `next.config.ts`, `npm test`, `npm run lint`, and `npm run build`. |
+
+
+--------------------------------------------------------------------------------
+
+## Document Update: Version 6.3.5 (Client Annotated PDF Review — `SKM_C257i26113018180.pdf`)
+
+| Version | Date | Author / Context | Changes / Updates |
+| :--- | :--- | :--- | :--- |
+| **v6.3.5** | 2026-12-01 | Antigravity AI (Dr. Mario Lunghi Handwritten Review) | Implemented all handwritten annotations from `./doc/SHUIDI_Complete_Walkthrough_And_Review_Guide.docx` printout (`/Users/ashu/Downloads/SKM_C257i26113018180.pdf`, Pages 1–19): Field subtitle, purchaser-customizable firm name & logo upload, Home max-5 indicator, Setup soil-bottom/temperature labels, editable address placeholder, `0.05 L` & per-step volume matrix, live cockpit newest-first (`10->1`) vs review (`1->10`) step ordering, consistent Graph 1 volume axis (`0..10`), selective WhatsApp/Email share modal, PDF certificate `Tube Diameter` label & chart axis legends with exact step ticks, `BMC` (not `BHC`) typo fix, and full EN/IT Field Manual copy updates. |
+
+### 1. Input (I) — Annotated Client Review Audit (Pages 1–19)
+
+| PDF Page | Screen / Section | Client Handwritten Note | Target File(s) |
+| :--- | :--- | :--- | :--- |
+| Page 1 | Cover Title | Replace `System` with `Field` (`Soil Infiltration & Percolation Field Testing`). | `src/lib/i18n.ts` |
+| Page 2 | Step 1: Activation Gate | `La Boscarina Mining Consulting` — *NB. Company name and logo should also be customizable by purchaser.* | `src/lib/geotech.ts`, `src/lib/branding.ts`, `src/context/ShuidiContext.tsx`, `src/app/settings/page.tsx`, `src/components/layout/UniversalLayout.tsx`, `src/app/page.tsx`, `src/app/test/analytics/[id]/page.tsx` |
+| Page 3 | Step 2: Home Dashboard (EN) | *Recent field tests displayed: max 5.* | `src/app/page.tsx`, `src/lib/i18n.ts` |
+| Page 5 | Step 4: Test Setup | 1) `Soil Bottom depth` -> *non permeable soil bottom depth* / *spessore strato impermeabile superficiale*; 2) Step matrix -> `0.05 L` interval or fully customizable volume input & per-step volumes; 3) Address/location looked locked; 4) *Test water temperature*. | `src/app/test/setup/page.tsx`, `src/lib/i18n.ts`, `src/lib/geotech.ts` |
+| Pages 6–7 | Steps 5 & 6: Live Cockpit (Dry & Wet) | *Show the most recent steps close to the stopwatch (e.g. from 10 to 1); Review steps are to be displayed from 1 to 10.* (Same remarks for saturated run.) | `src/app/test/run/[id]/page.tsx`, `src/lib/i18n.ts` |
+| Page 8 | Step 7: Analytics (Mobile) | *The volume scale must be consistent with the total number of steps (say e.g. 10 and not 12).* | `src/app/test/analytics/[id]/page.tsx` |
+| Page 9 | Step 8: Analytics (Desktop/Tablet) | *Share via Whatsapp/email. Can i choose what to share?* | `src/app/test/analytics/[id]/page.tsx`, `src/lib/i18n.ts` |
+| Page 10 | Step 9: A4 PDF Certificate | 1) `diameter` on `Tube & Water Temp` -> `Tube Diameter & Water Temp`; 2) `Legend` on X & Y axes of both graphs + exact integer step ticks (`1..10`, not `0, 3, 5, 8, 10`). | `src/app/test/analytics/[id]/page.tsx`, `src/components/PrintChart.tsx` |
+| Page 14 | Step 12: Settings | *BMC (not BHC)* on `Standard BHC tube is 295 mm`. | `src/lib/i18n.ts` |
+| Pages 18–19 | Field Instruction Manual (EN & IT) | EN: *Drive* the testing *tube*, remove *(Quota di prova)* and *BMC*, *test water temperature*, *portable thermometer*, *Dual Testing Procedure*, remove *geotechnical* and *interval*. IT: *il tubo*, *quota per la prova*, remove *BMC*, *dell'acqua usata per l'esecuzione delle prove*, *termometro portatile*, *relativo alla temperatura*, *suolo asciutto* / *suolo saturo*, *saturazione del terreno*, *livello prefissato*, *tra tutte quelle registrate*. | `src/app/help/page.tsx` |
+
+### 2. Mission (M) & Dependency Map
+
+```text
+src/lib/geotech.ts (LicenseProfile.customLogoDataUrl, TestConfiguration.stepIncrementsL, getCumulativeVolumeForStep)
+  ├── src/lib/branding.ts (resolveFirmBranding, firmInitials, isBmcFirm)
+  │     ├── src/components/layout/UniversalLayout.tsx (dynamic firm logo / monogram badge)
+  │     ├── src/app/page.tsx (activation gate branding + max-5 recent tests indicator)
+  │     ├── src/app/settings/page.tsx (logo upload/remove + custom badge + firm profile)
+  │     └── src/app/test/analytics/[id]/page.tsx (PDF custom/BMC letterhead, Graph 1 volume ticks, Share modal)
+  │           └── src/components/PrintChart.tsx (X/Y axis legends, integer step ticks, consistent volume ticks)
+  ├── src/context/ShuidiContext.tsx (persist customLogoDataUrl, derive initials on buyer token activation)
+  ├── src/app/test/setup/page.tsx (noValidate + step="0.05", +/-0.05 buttons, optional per-step volumes, editable address)
+  ├── src/app/test/run/[id]/page.tsx (steps near stopwatch: 10->1 live, 1->10 review toggle, per-step volume support)
+  ├── src/app/help/page.tsx (EN & IT manual wording aligned with Pages 18–19)
+  └── src/lib/i18n.ts (EN/IT label parity + BMC typo fix)
+```
+
+### 3. Execute (E) — Implemented Tasks
+
+1. **Task 1 (Data Model, Context & i18n):** Extended `LicenseProfile` (`customLogoDataUrl`) and `TestConfiguration` (`stepIncrementsL`, `getCumulativeVolumeForStep`), updated `ShuidiContext` persistence/activation, and updated `DICTIONARY` EN/IT keys symmetrically (fixing `BHC` -> `BMC`, soil bottom depth, test water temperature, field subtitle, and new UI strings).
+2. **Task 2 (Purchaser Firm Name & Logo Branding):** Added `resolveFirmBranding()` in `src/lib/branding.ts`, logo upload/remove and badge controls in `src/app/settings/page.tsx`, and wired dynamic firm branding into `UniversalLayout`, `page.tsx`, and the A4 print certificate.
+3. **Task 3 (Test Setup Matrix & Address UX):** Updated `src/app/test/setup/page.tsx` with `noValidate` + `step="0.05"` (`min="0.01"`), `-0.05 / +0.05` L buttons, optional per-step volume matrix, and clear editable address placeholder.
+4. **Task 4 (Live Test Cockpit Step Ordering):** Moved the steps card directly under the stopwatch & undo button in `src/app/test/run/[id]/page.tsx`, defaulting to newest-first (`10 -> 1`) while running and switching to review order (`1 -> 10`) on completion or toggle across both Dry and Wet tabs.
+5. **Task 5 (Analytics Scale, Selective Sharing & Print Charts):** Locked Graph 1 Y-axis domain/ticks to `0..volumeAxisMax` (`0, 2, 4, 6, 8, 10`), built the selective Share modal (Metadata, Min Rates, Dry Steps, Wet Steps, CSV + WhatsApp/Email/Copy actions), and upgraded `PrintChart.tsx` with rotated Y-axis and X-axis legends, series swatches, and exact integer step ticks.
+6. **Task 6 (Field Manual EN/IT Copy):** Updated `MANUAL_SECTIONS.EN` and `MANUAL_SECTIONS.IT` in `src/app/help/page.tsx` per Pages 18–19.
+
+### 4. Testing (T) — Verification Checklist
+
+- [x] `npm test` (`tests/core.test.ts`): 14/14 unit tests pass (9 Excel workbooks, crypto signing, EN/IT key parity + no `BHC` typo, `0.05 L` / custom step volumes, and `resolveFirmBranding`).
+- [x] `npm run lint`: exits 0 with `--max-warnings=0`.
+- [x] `npm run build`: Next.js production build exits 0 across all 10 routes.
+- [x] `npm run test:e2e` (`tests/browser/flows.spec.ts`): 2/2 Playwright tests pass against the production server, including Graph 1 scale (`10`), selective Share modal, and PrintChart axis legends.

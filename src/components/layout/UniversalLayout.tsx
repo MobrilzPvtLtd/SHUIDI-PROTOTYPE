@@ -18,7 +18,7 @@ import {
   Smartphone,
 } from "lucide-react";
 import { useShuidi } from "@/context/ShuidiContext";
-import { BMC_BRANDING } from "@/lib/branding";
+import { resolveFirmBranding } from "@/lib/branding";
 import { DEMO_MODE } from "@/lib/licensing";
 import { Badge } from "@/components/ui/Badge";
 
@@ -55,6 +55,7 @@ export function UniversalLayout({ children }: { children: React.ReactNode }) {
 
   const isExpired = license.status === "EXPIRED";
   const isUnlicensed = license.status === "UNLICENSED";
+  const branding = resolveFirmBranding(license);
 
   return (
     <div className="min-h-screen bg-[#0B1120] print:bg-white flex flex-col items-center justify-center md:py-5 md:px-4 print:p-0 print:block">
@@ -179,14 +180,20 @@ export function UniversalLayout({ children }: { children: React.ReactNode }) {
                 )}
                 <Link href="/" className="flex items-center gap-2.5 min-w-0">
                   <div className="w-8 h-8 rounded-lg bg-white p-0.5 flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
-                    <Image
-                      src={BMC_BRANDING.logoPath}
-                      alt={BMC_BRANDING.heading}
-                      width={28}
-                      height={32}
-                      className="w-full h-full object-contain"
-                      unoptimized
-                    />
+                    {branding.logoSrc ? (
+                      <Image
+                        src={branding.logoSrc}
+                        alt={branding.alt}
+                        width={28}
+                        height={32}
+                        className="w-full h-full object-contain"
+                        unoptimized
+                      />
+                    ) : (
+                      <span className="text-[11px] font-extrabold text-[#0A4D94]">
+                        {branding.badgeText}
+                      </span>
+                    )}
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
@@ -194,7 +201,7 @@ export function UniversalLayout({ children }: { children: React.ReactNode }) {
                         {t.appName}
                       </span>
                       <span className="text-[10px] bg-white/20 px-1.5 py-0.5 rounded font-semibold">
-                        BMC
+                        {branding.badgeText}
                       </span>
                     </div>
                     <p className="text-[10px] text-blue-100 leading-none truncate">

@@ -3,14 +3,14 @@
 | Route | Actions and destination |
 | --- | --- |
 | `/` | Language/activation; create test; resume draft; archive; report; help. |
-| `/test/setup` | Metadata/GPS/configuration; proceed to `/test/run/[id]`; save or discard to home. |
+| `/test/setup` | Metadata/GPS/configuration (`0.05 L` or custom/per-step volume matrix); proceed to `/test/run/[id]`; save or discard to home. |
 | `/test/setup?edit=[id]` | Load all configuration and metadata; recalculate both runs on save. |
 | `/test/setup?clone=[id]` | Copy site/configuration into an independent draft; require location/date/depth confirmation. |
-| `/test/run/[id]` | Dry/wet tabs; start/pause/resume; log/manual entry; undo; confirmed reset; analytics. |
-| `/test/analytics/[id]` | Minima/charts; PDF/CSV; summary sharing; next test at site. |
+| `/test/run/[id]` | Dry/wet tabs; start/pause/resume; log/manual entry; undo; confirmed reset; newest-first (`10->1`) live steps & `1->10` review toggle; analytics. |
+| `/test/analytics/[id]` | Minima/charts (`0..maxVolume` scale); PDF with axis legends/custom logo; CSV; selective WhatsApp/Email sharing modal; next test at site. |
 | `/records` | Search code/site/client; All/Completed/Drafts filter; idempotent benchmark import; confirmed delete. |
 | `/records/[id]` | Metadata, minima, edit, live test, clone, export, confirmed delete. |
-| `/settings` | EN/IT; default diameter; buyer name/tax/accreditation. |
+| `/settings` | EN/IT; default diameter; buyer firm name, short header badge, custom logo upload, tax/accreditation. |
 | `/help` | Searchable bilingual field guide and print. |
 | `/license` | Device identifier; status; signed-token activation/renewal. No generator. |
 | `/owner-keygen` | Separate presentation surface with owner signing form. |

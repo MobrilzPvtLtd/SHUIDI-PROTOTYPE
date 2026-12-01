@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fixtures from '../src/lib/benchmark-data.json';
-import { computeRt, computeStepMetrics, recalculateAndFlagMinimum } from '../src/lib/geotech';
+import { computeRt, computeStepMetrics, getCumulativeVolumeForStep, recalculateAndFlagMinimum } from '../src/lib/geotech';
+import { resolveFirmBranding } from '../src/lib/branding';
 import { validationBenchmarks } from '../src/lib/benchmarks';
 import { signLicense, verifyLicense, licenseStatus, type LicensePayload } from '../src/lib/licensing';
 import { DICTIONARY } from '../src/lib/i18n';
@@ -50,4 +51,14 @@ test('Signature rejects altered payload, wrong key, suffix-only device, and inva
 test('Language dictionaries have identical non-empty keys', () => {
   assert.deepEqual(Object.keys(DICTIONARY.EN).sort(), Object.keys(DICTIONARY.IT).sort());
   assert.ok(Object.values(DICTIONARY.IT).every(Boolean));
+  assert.ok(!DICTIONARY.EN['Standard BHC tube is 295 mm (radius 0.1475 m).'].includes('BHC'));
+});
+
+test('Cumulative volume supports 0.05 L increments, custom step volumes, and firm branding', () => {
+  assert.equal(getCumulativeVolumeForStep({ volumePerStepL: 0.05 }, 3), 0.15);
+  assert.equal(getCumulativeVolumeForStep({ volumePerStepL: 1, stepIncrementsL: [0.5, 0.75, 1.25] }, 3), 2.5);
+  const custom = resolveFirmBranding({ firmName: 'Studio Geologico Subalpino', customLogoDataUrl: 'data:image/png;base64,AAA' });
+  assert.equal(custom.isBmc, false);
+  assert.equal(custom.badgeText, 'SGS');
+  assert.equal(custom.logoSrc, 'data:image/png;base64,AAA');
 });
