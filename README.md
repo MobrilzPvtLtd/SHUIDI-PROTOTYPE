@@ -1314,3 +1314,32 @@ src/lib/geotech.ts (LicenseProfile.customLogoDataUrl, TestConfiguration.stepIncr
 - [x] `npm run build`: Next.js production build exits 0 across all 10 routes.
 - [x] `npm run test:e2e` (`tests/browser/flows.spec.ts`): 2/2 Playwright tests pass against the production server, including Graph 1 scale (`10`), selective Share modal, and PrintChart axis legends.
 - [x] `./doc/SHUIDI_Complete_Walkthrough_And_Review_Guide.docx`: Regenerated for **v6.3.5** (`2026-12-01`) with 15 fresh `2560x1920` screenshots (plus full-page A4 print certificate), updated step descriptions, `BHC` -> `BMC` fix, and an Appendix containing the updated EN & IT Field Instruction Manual copy with review box.
+
+---
+
+## Version History: v6.3.6 (2026-12-02) — Second Client Review Implementation (11 Handwritten Annotations)
+
+### 1. Input (I)
+- **Client Review Package:** Received Dec 2, 2026 from **Dott. Geol. Mario Lunghi** (`info@laboscarina.com`, La Boscarina Mining Consulting) with live `ALVERMAN` test exports (`SHUIDI_ALVERMAN.csv`, `SHUIDI - BMC Soil Infiltration & Percolation System.pdf`), `info.vcf`, and 19-page hand-annotated walkthrough (`SKM_C257i26120209440.pdf`).
+
+### 2. Mission (M)
+Implement all 11 client review adjustments in `SHUIDI-PROTOTYPE` while preserving all existing benchmark parity, ECDSA licensing, and EN/IT dictionary parity:
+1. Add **Company Email Address** & **Company Phone Number** to `LicenseProfile`, Settings, CSV, and PDF footer.
+2. Clarify soil depth labels with `[C → A]` (Non-Permeable Top Soil Bottom) & `[C → B]` (Trench / Test Bottom).
+3. Anonymize shipped `INITIAL_SEED_RECORDS` (2 demo records: 1 `COMPLETED`, 1 `DRAFT`, zero real client data).
+4. Fix Step Matrix increment drift (`0.5 L` consistent steps instead of `0.01 + 0.05`) and widen custom per-step volume inputs (`Step N (L)`).
+5. Add `°C / °F` temperature unit toggle on Test Setup (converting °F → °C for $R_t$).
+6. Expand Live Cockpit manual `Min/Sec` entry with `0–999` min + `+1 / +2 / +5 / +10 min` quick presets and `REGISTRA DATO` in IT.
+7. Add explicit axis titles (`Test water volume (l)`, `Cumulative elapsed time (s)`) and `Dry Soil` / `Wet (Saturated)` legends to both Recharts graphs.
+8. Update A4 PDF certificate headers (`Cumul. elapsed time (s)`, `Calculated Percolation (m/s)`, `Calculated Infiltrability (mm/h)`) and `Step Water volume (l)`.
+9. Auto-name PDF print title & CSV download using `{Client Name} - {Project / Site} {Address}`.
+10. Align CSV/Excel export formatting with numeric values for seamless Excel worksheet conversion.
+11. Apply all Page 19 EN/IT Field Manual copyedits + Section 5 **"For Further Readings / Per Ulteriori Approfondimenti"**.
+
+### 3. Execute (E)
+- Updated `src/lib/geotech.ts`, `src/context/ShuidiContext.tsx`, `src/lib/i18n.ts`, `src/app/settings/page.tsx`, `src/app/test/setup/page.tsx`, `src/app/test/run/[id]/page.tsx`, `src/app/test/analytics/[id]/page.tsx`, `src/app/help/page.tsx`, and `tests/core.test.ts`.
+
+### 4. Testing (T)
+- `npm test`: 15/15 unit tests pass.
+- `npm run lint`: exits 0 with `--max-warnings=0`.
+- `npm run build`: Next.js production build exits 0.

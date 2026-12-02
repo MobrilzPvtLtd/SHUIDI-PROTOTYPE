@@ -8,6 +8,8 @@ import {
   recalculateAndFlagMinimum,
   computeRt,
   computeTubeArea,
+  celsiusToFahrenheit,
+  fahrenheitToCelsius,
   FieldTestRecord,
 } from "@/lib/geotech";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
@@ -33,13 +35,13 @@ function TestSetupContent() {
   const [cloneConfirmed, setCloneConfirmed] = useState(false);
 
   const [projectName, setProjectName] = useState(
-    existing?.projectName ?? "Chiuduno (BG)"
+    existing?.projectName ?? ""
   );
   const [clientName, setClientName] = useState(
-    existing?.clientName ?? "SOC. AGR. MIPA DI LOCATELLI LUIGI"
+    existing?.clientName ?? ""
   );
   const [testCode, setTestCode] = useState(
-    existing?.testCode ?? `MIPA 0${records.length + 1}`
+    existing?.testCode ?? `TEST 0${records.length + 1}`
   );
   const [testDate, setTestDate] = useState(
     existing?.testDate ?? new Date().toISOString().split("T")[0]
@@ -67,6 +69,7 @@ function TestSetupContent() {
   const [customDiamMm, setCustomDiamMm] = useState(
     String(existing?.config.tubeDiameterMm ?? defaultDiameterMm)
   );
+  const [tempUnit, setTempUnit] = useState<"C" | "F">("C");
   const [waterTempC, setWaterTempC] = useState(
     String(existing?.config.waterTempC ?? "17")
   );
@@ -135,8 +138,9 @@ function TestSetupContent() {
   const activeDiamMm = useDefaultTube ? 295 : Number(customDiamMm);
   const activeRadiusM = activeDiamMm / 2000;
   const activeAreaSqm = computeTubeArea(activeRadiusM);
-  const parsedTemp = Number(waterTempC);
-  const tempValid = !isNaN(parsedTemp) && parsedTemp >= 1 && parsedTemp <= 50;
+  const rawTemp = Number(waterTempC);
+  const parsedTemp = tempUnit === "C" ? rawTemp : fahrenheitToCelsius(rawTemp);
+  const tempValid = !isNaN(rawTemp) && !isNaN(parsedTemp) && parsedTemp >= 1 && parsedTemp <= 50;
   const liveRt = tempValid ? computeRt(parsedTemp) : 0;
 
   const handleRefreshGps = () => {
@@ -466,13 +470,45 @@ function TestSetupContent() {
 
             <div className="grid grid-cols-1 gap-4 pt-2 border-t border-[#E2E8F0]">
               <div>
-                <label className="block text-xs font-bold text-[#0F172A] mb-1">
-                  {t.waterTemp} *
-                </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-bold text-[#0F172A]">
+                    {t.waterTemp} (°{tempUnit}) *
+                  </label>
+                  <div className="inline-flex rounded-lg border border-[#CBD5E1] overflow-hidden text-xs font-bold">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (tempUnit === "F") {
+                          const c = !isNaN(Number(waterTempC)) ? fahrenheitToCelsius(Number(waterTempC)) : 17;
+                          setTempUnit("C");
+                          setWaterTempC(String(c));
+                        }
+                      }}
+                      className={`px-2.5 py-1 cursor-pointer ${tempUnit === "C" ? "bg-[#0A4D94] text-white" : "bg-white text-[#334155]"}`}
+                    >
+                      °C
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (tempUnit === "C") {
+                          const f = !isNaN(Number(waterTempC)) ? celsiusToFahrenheit(Number(waterTempC)) : 62.6;
+                          setTempUnit("F");
+                          setWaterTempC(String(f));
+                        }
+                      }}
+                      className={`px-2.5 py-1 cursor-pointer ${tempUnit === "F" ? "bg-[#0A4D94] text-white" : "bg-white text-[#334155]"}`}
+                    >
+                      °F
+                    </button>
+                  </div>
+                </div>
                 <input
                   type="number"
                   step="0.1"
-                  min="1" max="50" required
+                  min={tempUnit === "C" ? "1" : "33.8"}
+                  max={tempUnit === "C" ? "50" : "122"}
+                  required
                   value={waterTempC}
                   onChange={(e) => setWaterTempC(e.target.value)}
                   className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm"
@@ -543,36 +579,36 @@ function TestSetupContent() {
                       type="button"
                       disabled={useDefaultSteps}
                       onClick={() => {
-                        const cur = Number(volPerStep) || 0.05;
-                        const next = Math.max(0.05, Math.round((cur - 0.05) * 100) / 100);
+                        const cur = Number(volPerStep) || 1;
+                        const next = Math.max(0.5, Math.round((cur - 0.5) * 10) / 10);
                         setVolPerStep(String(next));
                       }}
-                      className="px-2 py-1 border border-[#CBD5E1] rounded-lg text-xs font-bold bg-white disabled:opacity-50 cursor-pointer"
-                      aria-label="-0.05 L"
+                      className="px-2.5 py-1.5 border border-[#CBD5E1] rounded-lg text-xs font-bold bg-white disabled:opacity-50 cursor-pointer"
+                      aria-label="-0.5 L"
                     >
-                      -0.05
+                      -0.5 L
                     </button>
                     <input
                       type="number"
-                      step="0.05"
-                      min="0.01"
+                      step="0.5"
+                      min="0.1"
                       disabled={useDefaultSteps}
                       value={volPerStep}
                       onChange={(e) => setVolPerStep(e.target.value)}
-                      className="w-20 px-2.5 py-1.5 border border-[#CBD5E1] rounded-lg text-sm disabled:bg-[#F1F5F9]"
+                      className="w-24 px-2.5 py-1.5 border border-[#CBD5E1] rounded-lg text-sm disabled:bg-[#F1F5F9]"
                     />
                     <button
                       type="button"
                       disabled={useDefaultSteps}
                       onClick={() => {
                         const cur = Number(volPerStep) || 0;
-                        const next = Math.round((cur + 0.05) * 100) / 100;
+                        const next = Math.round((cur + 0.5) * 10) / 10;
                         setVolPerStep(String(next));
                       }}
-                      className="px-2 py-1 border border-[#CBD5E1] rounded-lg text-xs font-bold bg-white disabled:opacity-50 cursor-pointer"
-                      aria-label="+0.05 L"
+                      className="px-2.5 py-1.5 border border-[#CBD5E1] rounded-lg text-xs font-bold bg-white disabled:opacity-50 cursor-pointer"
+                      aria-label="+0.5 L"
                     >
-                      +0.05
+                      +0.5 L
                     </button>
                   </div>
                 </div>
@@ -598,18 +634,18 @@ function TestSetupContent() {
                     <span>{t["Customize each step volume (L)"]}</span>
                   </label>
                   {customPerStep && (
-                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
                       {Array.from(
                         { length: Math.max(1, Math.min(50, Number(stepCount) || 1)) },
                         (_, idx) => (
-                          <div key={idx} className="flex items-center gap-1">
-                            <span className="text-[11px] font-bold text-[#475569] w-6">
-                              S{idx + 1}
+                          <div key={idx} className="flex items-center justify-between gap-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-1.5">
+                            <span className="text-xs font-bold text-[#334155] whitespace-nowrap">
+                              {t["Step"]} {idx + 1} (L)
                             </span>
                             <input
                               type="number"
                               step="any"
-                              min="0.01"
+                              min="0.1"
                               value={stepIncrements[idx] ?? volPerStep}
                               onChange={(e) => {
                                 const val = e.target.value;
@@ -619,7 +655,7 @@ function TestSetupContent() {
                                   return next;
                                 });
                               }}
-                              className="w-full px-2 py-1 border border-[#CBD5E1] rounded-lg text-xs"
+                              className="w-24 px-2.5 py-1 border border-[#CBD5E1] rounded-lg text-sm bg-white text-right"
                             />
                           </div>
                         )

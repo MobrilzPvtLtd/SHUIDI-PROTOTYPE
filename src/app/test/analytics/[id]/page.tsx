@@ -106,38 +106,55 @@ export default function TestAnalyticsPage({
   );
   const branding = resolveFirmBranding(license);
 
+  const exportBasename = [record.clientName, record.projectName, record.address]
+    .map((part) => part?.trim())
+    .filter(Boolean)
+    .join(" - ")
+    .replace(/[\\/:*?"<>|]+/g, "_")
+    .replace(/\s+/g, " ")
+    .slice(0, 120) || `SHUIDI_${record.testCode.replace(/\s+/g, "_")}`;
+
+  const handlePrintPdf = () => {
+    const prevTitle = document.title;
+    document.title = exportBasename;
+    window.print();
+    setTimeout(() => {
+      document.title = prevTitle;
+    }, 500);
+  };
+
   const buildCsvBlob = () => {
     const rows = [
       [t["SHUIDI Soil Infiltration & Percolation Report"], license.firmName],
-      [t["Tax ID / Accreditation"], `${license.taxId} | ${license.accreditation}`],
+      [t["Tax ID / Accreditation"], `${license.taxId} | ${license.accreditation}${license.firmEmail ? ` | ${license.firmEmail}` : ""}${license.firmPhone ? ` | ${license.firmPhone}` : ""}`],
       [t["Test Code"], record.testCode, t["Date"], record.testDate],
       [t["Project / Site"], record.projectName, t["Client"], record.clientName],
       [t["Address"], record.address || "N/A", t["GPS Lat / Lng"], `${record.gpsLat}, ${record.gpsLng}`],
-      [t["Test Depth (m)"], String(record.testDepthM), t["Soil Bottom Depth (m)"], record.soilBottomDepthM === null ? "" : String(record.soilBottomDepthM)],
-      [t["Tube Diameter (mm)"], String(record.config.tubeDiameterMm), t["Water Temp (C)"], String(record.config.waterTempC)],
-      [t["Rt Correction Factor"], record.config.viscosityRt.toFixed(4)],
+      [t["Test Depth (m)"], record.testDepthM, t["Soil Bottom Depth (m)"], record.soilBottomDepthM ?? ""],
+      [t["Tube Diameter (mm)"], record.config.tubeDiameterMm, t["Water Temp (C)"], record.config.waterTempC],
+      [t["Rt Correction Factor"], Number(record.config.viscosityRt.toFixed(4))],
       [t["Field Notes"], record.notes || "None"],
       [],
-      [t["UNSATURATED (DRY) RUN"], t["Min Rate (mm/h)"], record.minUnsaturatedMmh?.toFixed(2) ?? "N/A"],
-      [t["Step"], t["Volume (L)"], t["Cumulative Time (s)"], t["Lap Time (s)"], t["Percolation (m/s)"], t["Infiltrability (mm/h)"]],
+      [t["UNSATURATED (DRY) RUN"], t["Min Rate (mm/h)"], record.minUnsaturatedMmh !== null ? Number(record.minUnsaturatedMmh.toFixed(2)) : "N/A"],
+      [t["Step"], t["Volume (L)"], t["Cumul. elapsed time (s)"], t["Lap Time (s)"], t["Calculated Percolation (m/s)"], t["Calculated Infiltrability (mm/h)"]],
       ...record.unsaturatedSteps.map((s) => [
-        String(s.stepNumber),
-        String(s.volumeLiters),
-        String(s.cumulativeTimeSec),
-        String(s.lapTimeSec),
-        s.percolationMs.toExponential(4),
-        s.infiltrationMmh.toFixed(2),
+        s.stepNumber,
+        s.volumeLiters,
+        s.cumulativeTimeSec,
+        s.lapTimeSec,
+        Number(s.percolationMs.toExponential(4)),
+        Number(s.infiltrationMmh.toFixed(2)),
       ]),
       [],
-      [t["SATURATED (WET) RUN"], t["Min Rate (mm/h)"], record.minSaturatedMmh?.toFixed(2) ?? "N/A"],
-      [t["Step"], t["Volume (L)"], t["Cumulative Time (s)"], t["Lap Time (s)"], t["Percolation (m/s)"], t["Infiltrability (mm/h)"]],
+      [t["SATURATED (WET) RUN"], t["Min Rate (mm/h)"], record.minSaturatedMmh !== null ? Number(record.minSaturatedMmh.toFixed(2)) : "N/A"],
+      [t["Step"], t["Volume (L)"], t["Cumul. elapsed time (s)"], t["Lap Time (s)"], t["Calculated Percolation (m/s)"], t["Calculated Infiltrability (mm/h)"]],
       ...record.saturatedSteps.map((s) => [
-        String(s.stepNumber),
-        String(s.volumeLiters),
-        String(s.cumulativeTimeSec),
-        String(s.lapTimeSec),
-        s.percolationMs.toExponential(4),
-        s.infiltrationMmh.toFixed(2),
+        s.stepNumber,
+        s.volumeLiters,
+        s.cumulativeTimeSec,
+        s.lapTimeSec,
+        Number(s.percolationMs.toExponential(4)),
+        Number(s.infiltrationMmh.toFixed(2)),
       ]),
     ];
 
@@ -145,7 +162,13 @@ export default function TestAnalyticsPage({
       "\uFEFF" +
       rows
         .map((row) =>
-          row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")
+          row
+            .map((cell) => {
+              if (typeof cell === "number") return String(cell);
+              const str = String(cell);
+              return /[,"\r\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+            })
+            .join(",")
         )
         .join("\r\n");
     return new Blob([csvContent], { type: "text/csv;charset=utf-8" });
@@ -155,7 +178,7 @@ export default function TestAnalyticsPage({
     const encodedUri = URL.createObjectURL(buildCsvBlob());
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `SHUIDI_${record.testCode.replace(/\s+/g, "_")}.csv`);
+    link.setAttribute("download", `${exportBasename}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -311,29 +334,45 @@ export default function TestAnalyticsPage({
               {t.graph1Title}
             </h3>
           </CardHeader>
-          <CardContent className="h-56 px-2">
+          <CardContent className="h-64 px-2">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart margin={{ top: 5, right: 15, left: -15, bottom: 5 }}>
+              <LineChart margin={{ top: 8, right: 16, left: 6, bottom: 18 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                 <XAxis
                   dataKey="time"
                   type="number"
                   domain={["auto", "auto"]}
                   tick={{ fontSize: 10 }}
+                  label={{
+                    value: t["Cumulative elapsed time (s)"],
+                    position: "insideBottom",
+                    offset: -10,
+                    fontSize: 10,
+                    fill: "#334155",
+                  }}
                 />
                 <YAxis
                   dataKey="volume"
                   domain={[0, volumeAxisMax]}
                   ticks={volumeTicks}
                   tick={{ fontSize: 10 }}
+                  width={46}
+                  label={{
+                    value: t["Test water volume (l)"],
+                    angle: -90,
+                    position: "insideLeft",
+                    offset: 4,
+                    fontSize: 10,
+                    fill: "#334155",
+                  }}
                 />
                 <Tooltip />
-                <Legend wrapperStyle={{ fontSize: 11 }} />
+                <Legend verticalAlign="top" height={24} wrapperStyle={{ fontSize: 11 }} />
                 <Line
                   data={dryVolumeData}
                   type="monotone"
                   dataKey="volume"
-                  name={t["Dry (L)"]}
+                  name={t["Dry Soil"]}
                   stroke="#0284C7"
                   strokeWidth={2}
                   dot={{ r: 3 }}
@@ -342,7 +381,7 @@ export default function TestAnalyticsPage({
                   data={wetVolumeData}
                   type="monotone"
                   dataKey="volume"
-                  name={t["Wet (L)"]}
+                  name={t["Wet (Saturated)"]}
                   stroke="#16A34A"
                   strokeWidth={2}
                   dot={{ r: 3 }}
@@ -358,21 +397,42 @@ export default function TestAnalyticsPage({
               {t.graph2Title}
             </h3>
           </CardHeader>
-          <CardContent className="h-56 px-2">
+          <CardContent className="h-64 px-2">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart
                 data={combinedStepData}
-                margin={{ top: 5, right: 15, left: 0, bottom: 5 }}
+                margin={{ top: 8, right: 16, left: 6, bottom: 18 }}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="step" tick={{ fontSize: 10 }} />
-                <YAxis tick={{ fontSize: 10 }} width={48} />
+                <XAxis
+                  dataKey="step"
+                  tick={{ fontSize: 10 }}
+                  label={{
+                    value: t["Step"],
+                    position: "insideBottom",
+                    offset: -10,
+                    fontSize: 10,
+                    fill: "#334155",
+                  }}
+                />
+                <YAxis
+                  tick={{ fontSize: 10 }}
+                  width={54}
+                  label={{
+                    value: "mm/h",
+                    angle: -90,
+                    position: "insideLeft",
+                    offset: 4,
+                    fontSize: 10,
+                    fill: "#334155",
+                  }}
+                />
                 <Tooltip />
-                <Legend wrapperStyle={{ fontSize: 11 }} />
+                <Legend verticalAlign="top" height={24} wrapperStyle={{ fontSize: 11 }} />
                 <Line
                   type="monotone"
                   dataKey="dryMmh"
-                  name={t["Dry (mm/h)"]}
+                  name={t["Dry Soil"]}
                   stroke="#0284C7"
                   strokeWidth={2}
                   dot={{ r: 3 }}
@@ -380,7 +440,7 @@ export default function TestAnalyticsPage({
                 <Line
                   type="monotone"
                   dataKey="wetMmh"
-                  name={t["Wet (mm/h)"]}
+                  name={t["Wet (Saturated)"]}
                   stroke="#16A34A"
                   strokeWidth={2}
                   dot={{ r: 3 }}
@@ -397,7 +457,7 @@ export default function TestAnalyticsPage({
             variant="primary"
             size="lg"
             className="w-full"
-            onClick={() => window.print()}
+            onClick={handlePrintPdf}
           >
             <Printer className="w-4 h-4" />
             <span>{t.exportPdf}</span>
@@ -512,9 +572,9 @@ export default function TestAnalyticsPage({
               <tr className="bg-slate-100">
                 <th className="border border-slate-300 p-1">{t["Step"]}</th>
                 <th className="border border-slate-300 p-1">{t["Volume (L)"]}</th>
-                <th className="border border-slate-300 p-1">{t["Cumul. Time (s)"]}</th>
-                <th className="border border-slate-300 p-1">{t["Percolation (m/s)"]}</th>
-                <th className="border border-slate-300 p-1">{t["Infiltrability (mm/h)"]}</th>
+                <th className="border border-slate-300 p-1">{t["Cumul. elapsed time (s)"]}</th>
+                <th className="border border-slate-300 p-1">{t["Calculated Percolation (m/s)"]}</th>
+                <th className="border border-slate-300 p-1">{t["Calculated Infiltrability (mm/h)"]}</th>
               </tr>
             </thead>
             <tbody>
@@ -538,9 +598,9 @@ export default function TestAnalyticsPage({
               <tr className="bg-slate-100">
                 <th className="border border-slate-300 p-1">{t["Step"]}</th>
                 <th className="border border-slate-300 p-1">{t["Volume (L)"]}</th>
-                <th className="border border-slate-300 p-1">{t["Cumul. Time (s)"]}</th>
-                <th className="border border-slate-300 p-1">{t["Percolation (m/s)"]}</th>
-                <th className="border border-slate-300 p-1">{t["Infiltrability (mm/h)"]}</th>
+                <th className="border border-slate-300 p-1">{t["Cumul. elapsed time (s)"]}</th>
+                <th className="border border-slate-300 p-1">{t["Calculated Percolation (m/s)"]}</th>
+                <th className="border border-slate-300 p-1">{t["Calculated Infiltrability (mm/h)"]}</th>
               </tr>
             </thead>
             <tbody>
@@ -562,8 +622,8 @@ export default function TestAnalyticsPage({
           title={t.graph1Title}
           dryLabel={t.dryTab}
           wetLabel={t.wetTab}
-          xLabel={t["Cumulative Time (s)"]}
-          yLabel={t["Volume (L)"]}
+          xLabel={t["Cumulative elapsed time (s)"]}
+          yLabel={t["Step Water volume (l)"]}
           maxYOverride={volumeAxisMax}
         />
         <PrintChart
@@ -574,10 +634,10 @@ export default function TestAnalyticsPage({
           dryLabel={t.dryTab}
           wetLabel={t.wetTab}
           xLabel={t["Step"]}
-          yLabel={t["Infiltrability (mm/h)"]}
+          yLabel={t["Calculated Infiltrability (mm/h)"]}
           stepCount={record.config.stepCount}
         />
-        <footer className="border-t pt-3 text-[9px]">{branding.isBmc ? BMC_BRANDING.footer : `${license.firmName} | ${license.taxId} | ${license.accreditation}`}</footer>
+        <footer className="border-t pt-3 text-[9px]">{branding.isBmc ? BMC_BRANDING.footer : `${license.firmName} | ${license.taxId} | ${license.accreditation}${license.firmEmail ? ` | ${license.firmEmail}` : ""}${license.firmPhone ? ` | ${license.firmPhone}` : ""}`}</footer>
       </div>
 
       {/* Share Options Modal */}

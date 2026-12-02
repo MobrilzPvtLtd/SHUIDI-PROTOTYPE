@@ -10,11 +10,11 @@ const MANUAL_SECTIONS = {
   EN: [
     {
       title: "1. Infiltrometer Tube Setup & Geometry",
-      body: "Drive the testing tube vertically into the prepared soil pit at the target depth. The standard internal tube diameter is 295 mm (radius 0.1475 m). If adopting a different internal diameter, select 'Custom Diameter' on the Test Setup screen so cross-sectional area (pi * r^2) updates automatically.",
+      body: "Drive the testing tube vertically into the soil pit you are testing at the target depth. The standard internal tube diameter is 295 mm (radius 0.1475 m). If adopting a different internal diameter, select 'Custom Diameter' on the Test Setup screen so cross-sectional area (pi * r^2) updates accordingly.",
     },
     {
       title: "2. Water Temperature & Viscosity Correction (Rt)",
-      body: "Measure the test water temperature inside the supply canister using a portable thermometer. Enter the temperature in degrees Celsius (1 °C to 50 °C). SHUIDI automatically applies the temperature-viscosity correction factor: Rt = (2.2902 * 0.9842^T) / (T^0.1702).",
+      body: "Measure the test water temperature inside the supply canister using a portable thermometer. Enter the temperature in degrees Celsius (1 °C to 50 °C) or switch to Fahrenheit (°F) on the Test Setup screen. SHUIDI automatically applies the temperature-viscosity correction factor: Rt = (2.2902 * 0.9842^T) / (T^0.1702).",
     },
     {
       title: "3. Dual Testing Procedure (Unsaturated vs. Saturated)",
@@ -22,25 +22,33 @@ const MANUAL_SECTIONS = {
     },
     {
       title: "4. Using the Pit 'Woah' Stopwatch",
-      body: "When one technician pours water inside the pit and yells 'Woah!' upon reaching the mark, the surface operator simply taps the large green LOG STEP button. Cumulative elapsed time is recorded automatically without typing. Once the final step is recorded, an Alert Flag locks the timer and highlights the governing minimum infiltration rate (mm/h).",
+      body: "While one technician pours water inside the field percolation pit and yells 'Woah!' upon reaching the mark, the surface operator simply taps the large green LOG STEP button. Cumulative elapsed time is recorded automatically without typing. Once the final step is recorded, an Alert Flag locks the timer and highlights the governing minimum infiltration rate (mm/h). See also Section 5 (For Further Readings).",
+    },
+    {
+      title: "5. For Further Readings (Field Methodology Reference)",
+      body: "For the complete theoretical background, trench geometry diagram (Ground Level C, Impermeable Top Soil Bottom A, Trench Bottom B), and original field percolation methodology paper, refer to the bundled La Boscarina reference paper (available offline in the production Android APK).",
     },
   ],
   IT: [
     {
-      title: "1. Posizionamento Tubo Infiltrometro e Geometria",
-      body: "Inserire il tubo infiltrometrico verticalmente nello scavo alla quota per la prova. Il diametro interno standard del tubo è di 295 mm (raggio 0.1475 m). Se si utilizza un diametro differente, selezionare 'Diametro Personalizzato' nella schermata iniziale per ricalcolare automaticamente la sezione (pi * r^2).",
+      title: "1. Posizionamento dell'infiltrometro e Geometria",
+      body: "Inserire l'infiltrometro verticalmente nello scavo alla quota stabilita. Il diametro interno standard del tubo è di 295 mm (raggio 0.1475 m). Se si utilizza un diametro differente, selezionare 'Diametro Personalizzato' nella schermata iniziale per ricalcolare automaticamente la sezione (pi * r^2).",
     },
     {
       title: "2. Temperatura dell'Acqua e Correzione Viscosità (Rt)",
-      body: "Misurare la temperatura dell'acqua usata per l'esecuzione delle prove nella tanica con un termometro portatile. Inserire il valore in gradi Celsius (da 1 °C a 50 °C). SHUIDI calcola automaticamente il fattore di correzione viscosità relativo alla temperatura: Rt = (2.2902 * 0.9842^T) / (T^0.1702).",
+      body: "Misurare la temperatura dell'acqua usata per l'esecuzione delle prove nella tanica con un termometro portatile. Inserire il valore in gradi Celsius (da 1 °C a 50 °C) o passare a Fahrenheit (°F) nella schermata di impostazione. SHUIDI calcola automaticamente il fattore di correzione viscosità relativo alla temperatura: Rt = (2.2902 * 0.9842^T) / (T^0.1702).",
     },
     {
       title: "3. Doppia Procedura (Suolo Insaturo e Saturo)",
-      body: "La normativa geotecnica vigente richiede l'esecuzione della prova sia in condizioni insature (suolo asciutto) sia in condizioni sature (suolo saturo). Eseguire prima la prova su suolo asciutto, effettuare la saturazione del terreno e procedere con la prova satura.",
+      body: "La normativa vigente richiede l'esecuzione della prova sia in condizioni insature (suolo asciutto) che in condizioni sature (suolo saturo). Eseguire prima la prova su suolo asciutto, effettuare la saturazione del terreno e procedere con la prova satura.",
     },
     {
       title: "4. Utilizzo del Cronometro da Campo",
-      body: "Quando l'operatore nello scavo segnala il raggiungimento del livello prefissato, l'operatore in superficie preme il grande pulsante verde REGISTRA FASE. Il tempo cumulativo viene salvato istantaneamente. Al completamento dell'ultima fase, un avviso blocca il timer ed evidenzia l'infiltrabilità minima di progetto tra tutte quelle registrate (mm/h).",
+      body: "Quando l'operatore nello scavo segnala il raggiungimento del livello prefissato, l'operatore in superficie preme il grande pulsante verde REGISTRA DATO. Il tempo cumulativo viene salvato istantaneamente. Al completamento dell'ultima fase, un avviso blocca il timer ed evidenzia l'infiltrabilità minima tra tutte quelle registrate (mm/h). Vedi anche Sezione 5 (Per Ulteriori Approfondimenti).",
+    },
+    {
+      title: "5. Per Ulteriori Approfondimenti (Riferimenti Metodologici)",
+      body: "Per i dettagli completi sulla metodologia di prova sul campo, lo schema delle quote (Piano Campagna C, Fondo Strato Impermeabile A, Fondo Scavo B) e l'articolo scientifico originale di riferimento, consultare il documento tecnico La Boscarina allegato (disponibile offline nell'APK Android di produzione).",
     },
   ],
 };

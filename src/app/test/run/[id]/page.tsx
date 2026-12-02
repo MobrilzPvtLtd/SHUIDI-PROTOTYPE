@@ -595,10 +595,11 @@ export default function LiveTestRunPage({
         <form onSubmit={handleManualCommit} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold mb-1">{t["Minutes"]}</label>
+              <label className="block text-xs font-bold mb-1">{t["Minutes"]} (0–999)</label>
               <input
                 type="number"
                 min="0"
+                max="999"
                 required
                 value={manualMin}
                 onChange={(e) => setManualMin(e.target.value)}
@@ -617,6 +618,21 @@ export default function LiveTestRunPage({
                 className="w-full px-3 py-2 border border-[#CBD5E1] rounded-xl text-sm"
               />
             </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {[1, 2, 5, 10].map((addMin) => (
+              <button
+                key={addMin}
+                type="button"
+                onClick={() => setManualMin(String((Number(manualMin) || 0) + addMin))}
+                className="px-2.5 py-1 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] text-xs font-bold text-[#0A4D94] cursor-pointer hover:bg-[#E0F2FE]"
+              >
+                +{addMin} min
+              </button>
+            ))}
+            <span className="ml-auto text-xs font-semibold text-[#475569] tabular-nums">
+              = {(Number(manualMin) || 0) * 60 + (Number(manualSec) || 0)} s
+            </span>
           </div>
           {manualErr && (
             <div className="text-xs text-[#DC2626] flex items-center gap-1.5">

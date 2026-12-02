@@ -47,6 +47,8 @@ export interface LicenseProfile {
   deviceId: string;
   activationKey: string;
   firmName: string;
+  firmEmail?: string;
+  firmPhone?: string;
   licenseType: "ANNUAL" | "PERPETUAL";
   expiryDate: string;
   status: "ACTIVE" | "EXPIRED" | "UNLICENSED";
@@ -54,6 +56,16 @@ export interface LicenseProfile {
   accreditation: string;
   customLogoText: string;
   customLogoDataUrl?: string;
+}
+
+/** Converts Celsius to Fahrenheit for display when °F is selected. */
+export function celsiusToFahrenheit(tempC: number): number {
+  return Number(((tempC * 9) / 5 + 32).toFixed(1));
+}
+
+/** Converts Fahrenheit to Celsius for the Rt viscosity formula. */
+export function fahrenheitToCelsius(tempF: number): number {
+  return Number((((tempF - 32) * 5) / 9).toFixed(2));
 }
 
 /** Computes cumulative liters poured up to a 1-based step number. */
@@ -169,18 +181,18 @@ const seedWetSteps = buildSeedSteps([22, 40, 60, 88, 114, 145, 173, 203, 230, 26
 
 export const INITIAL_SEED_RECORDS: FieldTestRecord[] = [
   {
-    id: "mipa-01",
-    testCode: "MIPA 01",
-    projectName: "Chiuduno (BG)",
-    clientName: "SOC. AGR. MIPA DI LOCATELLI LUIGI & C. S.N.C.",
-    testDate: "2022-02-23",
-    address: "Via Donati 48, Chiuduno (BG)",
-    gpsLat: "45.65120",
-    gpsLng: "9.83210",
+    id: "example-01",
+    testCode: "EXAMPLE 01",
+    projectName: "Sample Site A (Demo)",
+    clientName: "Sample Client (Anonymized)",
+    testDate: "2026-12-01",
+    address: "Via Example 10, Demo City",
+    gpsLat: "45.39351",
+    gpsLng: "9.67967",
     gpsAccuracyM: 3,
     testDepthM: 2.2,
-    soilBottomDepthM: 3.5,
-    notes: "Reference benchmark test from CHIUDUNO (1).xlsx. Silty sand with medium gravel.",
+    soilBottomDepthM: 1.5,
+    notes: "Anonymized completed reference example (silty sand with medium gravel).",
     status: "COMPLETED",
     config: {
       tubeDiameterMm: 295,
@@ -195,6 +207,35 @@ export const INITIAL_SEED_RECORDS: FieldTestRecord[] = [
     saturatedSteps: seedWetSteps,
     minUnsaturatedMmh: Math.min(...seedDrySteps.map((s) => s.infiltrationMmh)),
     minSaturatedMmh: Math.min(...seedWetSteps.map((s) => s.infiltrationMmh)),
-    updatedAt: "2026-11-20T10:30:00Z",
+    updatedAt: "2026-12-01T10:30:00Z",
+  },
+  {
+    id: "example-02",
+    testCode: "EXAMPLE 02",
+    projectName: "Sample Site B (Draft Demo)",
+    clientName: "Sample Client B (Anonymized)",
+    testDate: "2026-12-01",
+    address: "Via Demo 24, Sample Town",
+    gpsLat: "45.40120",
+    gpsLng: "9.68540",
+    gpsAccuracyM: 4,
+    testDepthM: 3.0,
+    soilBottomDepthM: 2.1,
+    notes: "Anonymized draft example showing partial Dry Soil run ready to resume.",
+    status: "DRAFT",
+    config: {
+      tubeDiameterMm: 295,
+      tubeRadiusM: 0.1475,
+      tubeAreaSqm: computeTubeArea(0.1475),
+      waterTempC: 15,
+      viscosityRt: computeRt(15),
+      stepCount: 5,
+      volumePerStepL: 1,
+    },
+    unsaturatedSteps: seedDrySteps.slice(0, 3),
+    saturatedSteps: [],
+    minUnsaturatedMmh: Math.min(...seedDrySteps.slice(0, 3).map((s) => s.infiltrationMmh)),
+    minSaturatedMmh: null,
+    updatedAt: "2026-12-01T11:15:00Z",
   },
 ];

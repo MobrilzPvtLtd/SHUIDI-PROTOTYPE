@@ -34,6 +34,8 @@ const DEFAULT_LICENSE: LicenseProfile = {
   deviceId: "AND-7491-BC20",
   activationKey: "",
   firmName: BMC_BRANDING.firmName,
+  firmEmail: "info@laboscarina.com",
+  firmPhone: "0373-80351 / 347-5347591",
   licenseType: "PERPETUAL",
   expiryDate: "2099-12-31",
   status: "UNLICENSED",

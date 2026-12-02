@@ -1,7 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fixtures from '../src/lib/benchmark-data.json';
-import { computeRt, computeStepMetrics, getCumulativeVolumeForStep, recalculateAndFlagMinimum } from '../src/lib/geotech';
+import {
+  celsiusToFahrenheit,
+  computeRt,
+  computeStepMetrics,
+  fahrenheitToCelsius,
+  getCumulativeVolumeForStep,
+  INITIAL_SEED_RECORDS,
+  recalculateAndFlagMinimum,
+} from '../src/lib/geotech';
 import { resolveFirmBranding } from '../src/lib/branding';
 import { validationBenchmarks } from '../src/lib/benchmarks';
 import { signLicense, verifyLicense, licenseStatus, type LicensePayload } from '../src/lib/licensing';
@@ -61,4 +69,14 @@ test('Cumulative volume supports 0.05 L increments, custom step volumes, and fir
   assert.equal(custom.isBmc, false);
   assert.equal(custom.badgeText, 'SGS');
   assert.equal(custom.logoSrc, 'data:image/png;base64,AAA');
+});
+
+test('Temperature unit conversion and anonymized seed archive', () => {
+  assert.equal(celsiusToFahrenheit(20), 68);
+  assert.equal(fahrenheitToCelsius(68), 20);
+  assert.equal(INITIAL_SEED_RECORDS.length, 2);
+  assert.equal(INITIAL_SEED_RECORDS[0].status, 'COMPLETED');
+  assert.equal(INITIAL_SEED_RECORDS[1].status, 'DRAFT');
+  assert.ok(!INITIAL_SEED_RECORDS.some((r) => /MIPA|DEVERO|SPALLETTI/i.test(r.clientName)));
+  assert.equal(DICTIONARY.IT.woahButton, 'REGISTRA DATO');
 });

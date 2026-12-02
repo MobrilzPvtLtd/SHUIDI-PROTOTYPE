@@ -21,6 +21,8 @@ export default function SettingsPage() {
   } = useShuidi();
 
   const [firmName, setFirmName] = useState(license.firmName);
+  const [firmEmail, setFirmEmail] = useState(license.firmEmail ?? "");
+  const [firmPhone, setFirmPhone] = useState(license.firmPhone ?? "");
   const [taxId, setTaxId] = useState(license.taxId);
   const [accreditation, setAccreditation] = useState(license.accreditation);
   const [customLogoText, setCustomLogoText] = useState(license.customLogoText);
@@ -33,6 +35,8 @@ export default function SettingsPage() {
   useEffect(() => {
     if (isHydrated) {
       setFirmName(license.firmName);
+      setFirmEmail(license.firmEmail ?? "");
+      setFirmPhone(license.firmPhone ?? "");
       setTaxId(license.taxId);
       setAccreditation(license.accreditation);
       setCustomLogoText(license.customLogoText);
@@ -61,6 +65,8 @@ export default function SettingsPage() {
     }
     updateLicense({
       firmName,
+      firmEmail,
+      firmPhone,
       taxId,
       accreditation,
       customLogoText,
@@ -198,6 +204,26 @@ export default function SettingsPage() {
             </div>
 
             <div className="grid grid-cols-1 gap-4">
+              <div>
+                <label className="block text-sm font-semibold text-[#0F172A] mb-1">{t["Company Email Address"]}</label>
+                <input
+                  type="email"
+                  value={firmEmail}
+                  onChange={(e) => setFirmEmail(e.target.value)}
+                  placeholder="info@company.com"
+                  className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-[#0F172A] mb-1">{t["Company Phone Number"]}</label>
+                <input
+                  type="text"
+                  value={firmPhone}
+                  onChange={(e) => setFirmPhone(e.target.value)}
+                  placeholder="+39 0373-80351"
+                  className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm"
+                />
+              </div>
               <div>
                 <label className="block text-sm font-semibold text-[#0F172A] mb-1">{t["Tax ID / P.IVA (UX Recommendation)"]}</label>
                 <input
