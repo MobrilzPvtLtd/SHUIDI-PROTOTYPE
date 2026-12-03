@@ -10,7 +10,7 @@ const MANUAL_SECTIONS = {
   EN: [
     {
       title: "1. Infiltrometer Tube Setup & Geometry",
-      body: "Drive the testing tube vertically into the soil pit you are testing at the target depth. The standard internal tube diameter is 295 mm (radius 0.1475 m). If adopting a different internal diameter, select 'Custom Diameter' on the Test Setup screen so cross-sectional area (pi * r^2) updates accordingly.",
+      body: "Drive the testing tube vertically into the soil pit you are testing at the target depth. The standard internal tube diameter is 295 mm (radius 0.1475 m). If adopting a different internal diameter, select 'Custom Diameter' on the Test Setup screen (supporting mm or inches with live conversion) so cross-sectional area (pi * r^2) updates accordingly.",
     },
     {
       title: "2. Water Temperature & Viscosity Correction (Rt)",
@@ -21,11 +21,15 @@ const MANUAL_SECTIONS = {
       body: "Regional legislation requires running the test under both Unsaturated (Dry Soil) and Saturated (Wet Soil) conditions. Complete the Dry Soil test first, perform the required pre-soaking, and then execute the Saturated Soil test.",
     },
     {
-      title: "4. Using the Pit 'Woah' Stopwatch",
-      body: "While one technician pours water inside the field percolation pit and yells 'Woah!' upon reaching the mark, the surface operator simply taps the large green LOG STEP button. Cumulative elapsed time is recorded automatically without typing. Once the final step is recorded, an Alert Flag locks the timer and highlights the governing minimum infiltration rate (mm/h). See also Section 5 (For Further Readings).",
+      title: "4. Trench Inspection & Depth Measurements",
+      body: "The technician inside the trench inspects the dug walls and measures the trench bottom depth (metres or feet from surface) and the impermeable top soil depth (metres or feet from surface). The surface operator records all these data in the Test Setup screen.",
     },
     {
-      title: "5. For Further Readings (Field Methodology Reference)",
+      title: "5. Using the Pit 'Woah' Stopwatch",
+      body: "While one technician pours water inside the field percolation pit and yells 'Woah!' upon reaching the mark, the surface operator simply taps the large green LOG STEP button. Cumulative elapsed time is recorded automatically without typing. Once the final step is recorded, an Alert Flag locks the timer and highlights the governing minimum infiltration rate (mm/h). See also Section 6 (For Further Readings).",
+    },
+    {
+      title: "6. For Further Readings (Field Methodology Reference)",
       body: "For the complete theoretical background, trench geometry diagram (Ground Level C, Impermeable Top Soil Bottom A, Trench Bottom B), and original field percolation methodology paper, refer to the bundled La Boscarina reference paper (available offline in the production Android APK).",
     },
   ],

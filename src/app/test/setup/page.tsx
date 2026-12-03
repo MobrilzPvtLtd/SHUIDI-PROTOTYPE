@@ -10,6 +10,10 @@ import {
   computeTubeArea,
   celsiusToFahrenheit,
   fahrenheitToCelsius,
+  feetToMeters,
+  inchesToMm,
+  metersToFeet,
+  mmToInches,
   FieldTestRecord,
 } from "@/lib/geotech";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
@@ -55,6 +59,8 @@ function TestSetupContent() {
   const [gpsLoading, setGpsLoading] = useState(false);
   const [manualGpsOpen, setManualGpsOpen] = useState(false);
 
+  const [depthUnit, setDepthUnit] = useState<"m" | "ft">("m");
+  const [diamUnit, setDiamUnit] = useState<"mm" | "in">("mm");
   const [testDepthM, setTestDepthM] = useState(
     String(existing?.testDepthM ?? "2.20")
   );
@@ -135,9 +141,20 @@ function TestSetupContent() {
     }
   }, [source, cloneId, records.length]);
 
-  const activeDiamMm = useDefaultTube ? 295 : Number(customDiamMm);
+  const activeDiamMm = useDefaultTube
+    ? 295
+    : diamUnit === "mm"
+    ? Number(customDiamMm)
+    : inchesToMm(Number(customDiamMm));
   const activeRadiusM = activeDiamMm / 2000;
   const activeAreaSqm = computeTubeArea(activeRadiusM);
+  const testDepthMetersVal =
+    depthUnit === "m" ? Number(testDepthM) : feetToMeters(Number(testDepthM));
+  const soilBottomMetersVal = soilBottomDepthM.trim()
+    ? depthUnit === "m"
+      ? Number(soilBottomDepthM)
+      : feetToMeters(Number(soilBottomDepthM))
+    : null;
   const rawTemp = Number(waterTempC);
   const parsedTemp = tempUnit === "C" ? rawTemp : fahrenheitToCelsius(rawTemp);
   const tempValid = !isNaN(rawTemp) && !isNaN(parsedTemp) && parsedTemp >= 1 && parsedTemp <= 50;
@@ -220,8 +237,8 @@ function TestSetupContent() {
       gpsLat,
       gpsLng,
       gpsAccuracyM: gpsAcc,
-      testDepthM: Number(testDepthM) || 0,
-      soilBottomDepthM: soilBottomDepthM.trim() ? Number(soilBottomDepthM) : null,
+      testDepthM: Number.isFinite(testDepthMetersVal) ? testDepthMetersVal : 0,
+      soilBottomDepthM: soilBottomMetersVal !== null && Number.isFinite(soilBottomMetersVal) ? soilBottomMetersVal : null,
       notes: notes.trim(),
       status: existing?.status ?? status,
       config: {
@@ -387,9 +404,48 @@ function TestSetupContent() {
             </div>
 
             <div className="grid grid-cols-1 gap-4">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-[#475569]">{t["Depth Units"]}</span>
+                <div className="inline-flex rounded-lg border border-[#CBD5E1] overflow-hidden text-xs font-bold">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (depthUnit === "ft") {
+                        if (testDepthM.trim() && !isNaN(Number(testDepthM))) {
+                          setTestDepthM(String(feetToMeters(Number(testDepthM))));
+                        }
+                        if (soilBottomDepthM.trim() && !isNaN(Number(soilBottomDepthM))) {
+                          setSoilBottomDepthM(String(feetToMeters(Number(soilBottomDepthM))));
+                        }
+                        setDepthUnit("m");
+                      }
+                    }}
+                    className={`px-2.5 py-1 cursor-pointer ${depthUnit === "m" ? "bg-[#0A4D94] text-white" : "bg-white text-[#334155]"}`}
+                  >
+                    m
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (depthUnit === "m") {
+                        if (testDepthM.trim() && !isNaN(Number(testDepthM))) {
+                          setTestDepthM(String(metersToFeet(Number(testDepthM))));
+                        }
+                        if (soilBottomDepthM.trim() && !isNaN(Number(soilBottomDepthM))) {
+                          setSoilBottomDepthM(String(metersToFeet(Number(soilBottomDepthM))));
+                        }
+                        setDepthUnit("ft");
+                      }
+                    }}
+                    className={`px-2.5 py-1 cursor-pointer ${depthUnit === "ft" ? "bg-[#0A4D94] text-white" : "bg-white text-[#334155]"}`}
+                  >
+                    ft
+                  </button>
+                </div>
+              </div>
               <div>
                 <label className="block text-xs font-bold text-[#0F172A] mb-1">
-                  {t.testDepth} *
+                  {t.testDepth} ({depthUnit}) *
                 </label>
                 <input
                   type="number"
@@ -402,7 +458,7 @@ function TestSetupContent() {
               </div>
               <div>
                 <label className="block text-xs font-bold text-[#0F172A] mb-1">
-                  {t.soilBottomDepth}
+                  {t.soilBottomDepth} ({depthUnit})
                 </label>
                 <input
                   type="number"
@@ -457,12 +513,45 @@ function TestSetupContent() {
                 </label>
                 <input
                   type="number"
+                  step="0.01"
                   disabled={useDefaultTube}
                   value={customDiamMm}
                   onChange={(e) => setCustomDiamMm(e.target.value)}
-                  className="w-28 px-3 py-1.5 border border-[#CBD5E1] rounded-lg text-sm disabled:bg-[#F1F5F9]"
+                  className="w-24 px-3 py-1.5 border border-[#CBD5E1] rounded-lg text-sm disabled:bg-[#F1F5F9]"
                 />
-                <span className="text-xs text-[#475569]">{t["Radius:"]}{activeRadiusM.toFixed(4)} m | Area:{" "}
+                <div className="inline-flex rounded-lg border border-[#CBD5E1] overflow-hidden text-xs font-bold">
+                  <button
+                    type="button"
+                    disabled={useDefaultTube}
+                    onClick={() => {
+                      if (diamUnit === "in") {
+                        if (!isNaN(Number(customDiamMm))) {
+                          setCustomDiamMm(String(inchesToMm(Number(customDiamMm))));
+                        }
+                        setDiamUnit("mm");
+                      }
+                    }}
+                    className={`px-2 py-1 cursor-pointer disabled:opacity-50 ${diamUnit === "mm" ? "bg-[#0A4D94] text-white" : "bg-white text-[#334155]"}`}
+                  >
+                    mm
+                  </button>
+                  <button
+                    type="button"
+                    disabled={useDefaultTube}
+                    onClick={() => {
+                      if (diamUnit === "mm") {
+                        if (!isNaN(Number(customDiamMm))) {
+                          setCustomDiamMm(String(mmToInches(Number(customDiamMm))));
+                        }
+                        setDiamUnit("in");
+                      }
+                    }}
+                    className={`px-2 py-1 cursor-pointer disabled:opacity-50 ${diamUnit === "in" ? "bg-[#0A4D94] text-white" : "bg-white text-[#334155]"}`}
+                  >
+                    in
+                  </button>
+                </div>
+                <span className="text-xs text-[#475569]">{t["Radius:"]}{activeRadiusM.toFixed(4)} m ({activeDiamMm.toFixed(1)} mm) | Area:{" "}
                   {activeAreaSqm.toFixed(5)} m2
                 </span>
               </div>

@@ -6,8 +6,12 @@ import {
   computeRt,
   computeStepMetrics,
   fahrenheitToCelsius,
+  feetToMeters,
   getCumulativeVolumeForStep,
+  inchesToMm,
   INITIAL_SEED_RECORDS,
+  metersToFeet,
+  mmToInches,
   recalculateAndFlagMinimum,
 } from '../src/lib/geotech';
 import { resolveFirmBranding } from '../src/lib/branding';
@@ -71,9 +75,13 @@ test('Cumulative volume supports 0.05 L increments, custom step volumes, and fir
   assert.equal(custom.logoSrc, 'data:image/png;base64,AAA');
 });
 
-test('Temperature unit conversion and anonymized seed archive', () => {
+test('Temperature and length unit conversions and anonymized seed archive', () => {
   assert.equal(celsiusToFahrenheit(20), 68);
   assert.equal(fahrenheitToCelsius(68), 20);
+  assert.equal(mmToInches(254), 10);
+  assert.equal(inchesToMm(10), 254);
+  assert.equal(metersToFeet(3.048), 10);
+  assert.equal(feetToMeters(10), 3.048);
   assert.equal(INITIAL_SEED_RECORDS.length, 2);
   assert.equal(INITIAL_SEED_RECORDS[0].status, 'COMPLETED');
   assert.equal(INITIAL_SEED_RECORDS[1].status, 'DRAFT');

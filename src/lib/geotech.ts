@@ -68,6 +68,26 @@ export function fahrenheitToCelsius(tempF: number): number {
   return Number((((tempF - 32) * 5) / 9).toFixed(2));
 }
 
+/** Converts millimeters to inches for display/input. */
+export function mmToInches(mm: number): number {
+  return Number((mm / 25.4).toFixed(2));
+}
+
+/** Converts inches to millimeters for internal SI geometry. */
+export function inchesToMm(inches: number): number {
+  return Number((inches * 25.4).toFixed(2));
+}
+
+/** Converts meters to feet for display/input. */
+export function metersToFeet(meters: number): number {
+  return Number((meters / 0.3048).toFixed(2));
+}
+
+/** Converts feet to meters for internal SI storage. */
+export function feetToMeters(feet: number): number {
+  return Number((feet * 0.3048).toFixed(3));
+}
+
 /** Computes cumulative liters poured up to a 1-based step number. */
 export function getCumulativeVolumeForStep(
   config: Pick<TestConfiguration, "volumePerStepL" | "stepIncrementsL">,

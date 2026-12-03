@@ -1343,3 +1343,23 @@ Implement all 11 client review adjustments in `SHUIDI-PROTOTYPE` while preservin
 - `npm test`: 15/15 unit tests pass.
 - `npm run lint`: exits 0 with `--max-warnings=0`.
 - `npm run build`: Next.js production build exits 0.
+
+---
+
+## Version History: v6.3.7 (2026-12-03) — Dec 3 Client Review (`mm/in`, `m/ft`, Manual Step 4, Active Walkthrough)
+
+### 1. Input (I)
+- **Client Review Package (`client_review_dec03/`):** Received Dec 3, 2026 from **Dott. Geol. Mario Lunghi** (`info@laboscarina.com`) with dummy test exports (`MOBRILZ - NEW OFFICE PALACE - INDIA, SESAME STREET.csv/.pdf`, `SHUIDI Report - MOB (NEW OFFICE PALACE).pdf`) and [`SKM_C257i26120316570.pdf`](file:///Users/ashu/Downloads/reinvioperpostaelettronicashuidi_alverman_csvshuidi/SKM_C257i26120316570.pdf).
+
+### 2. Mission (M)
+1. Add live **`m / ft`** depth unit toggle and **`mm / in`** tube diameter toggle in Test Setup (`src/app/test/setup/page.tsx`) converting live to SI metric (`mmToInches`, `inchesToMm`, `metersToFeet`, `feetToMeters` in `src/lib/geotech.ts`) so core geotechnical formulas stay unchanged.
+2. Update English Field Manual (`src/app/help/page.tsx`) with Dr. Mario's new **Step 4: Trench Inspection & Depth Measurements**, renumbering Stopwatch to **Step 5** and Further Readings to **Step 6** (Italian review deferred until client confirms overall setup).
+3. Fix Playwright walkthrough capture script so `Active` state persists across all routes (`Steps 4–14`) and regenerate `doc/SHUIDI_Complete_Walkthrough_And_Review_Guide.docx`.
+
+### 3. Execute (E)
+- Updated `src/lib/geotech.ts`, `src/lib/i18n.ts`, `src/app/test/setup/page.tsx`, `src/app/help/page.tsx`, `tests/core.test.ts`, and `doc/SHUIDI_Complete_Walkthrough_And_Review_Guide.docx`.
+
+### 4. Testing (T)
+- `npm test`: 15/15 unit tests pass (including `mmToInches`/`inchesToMm` and `metersToFeet`/`feetToMeters`).
+- `npm run lint`: exits 0 (`--max-warnings=0`).
+- `npm run build`: Next.js production build exits 0 (10/10 routes).
