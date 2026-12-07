@@ -1363,3 +1363,24 @@ Implement all 11 client review adjustments in `SHUIDI-PROTOTYPE` while preservin
 - `npm test`: 15/15 unit tests pass (including `mmToInches`/`inchesToMm` and `metersToFeet`/`feetToMeters`).
 - `npm run lint`: exits 0 (`--max-warnings=0`).
 - `npm run build`: Next.js production build exits 0 (10/10 routes).
+
+---
+
+## Version History: v6.3.8 (2026-12-07) - Italian Localization Review & Offline Reference Paper PDF
+
+### 1. Input (I)
+- **Client Italian Review (`client_review_dec07/SKM_C257i26120711080.pdf`):** Handwritten Italian localization notes across all screens from **Dott. Geol. Mario Lunghi** (`info@laboscarina.com`) plus bundled 9-page Reference Paper PDF (`SHUIDI_Field_Methodology_Reference.pdf`).
+
+### 2. Mission (M)
+1. Bundle Dr. Mario's 9-page Reference Paper PDF into `public/docs/SHUIDI_Field_Methodology_Reference.pdf` and add an offline-accessible open/download button in Section 6 (*For Further Readings / Per Ulteriori Approfondimenti*).
+2. Apply all Italian localization updates in `src/lib/i18n.ts`: `gradino/gradini` (replacing `fase/fasi`/`misura`), `Impostazione dei gradini di prova`, `Terreno asciutto`, `Terreno saturo`, `Valore minimo terreno saturo (cautelativo - raccomandato)`, `Valore raccomandato (minimo)`, `Grafico 1: Volume d'acqua infiltrato vs tempo cumulativo totale (s)`, `Tempo totale trascorso dall'inizio della prova (s)`, `Indirizzo azienda / laboratorio`, `Guida all'uso del software...`, and Italian accent fixes (`Località`, `Viscosità`, `Unità`).
+3. Update Italian Field Manual (`src/app/help/page.tsx`) Steps 1-6 per Page 3 notes (`Rilevare la stratigrafia nello scavo...`, `versando ulteriore abbondante acqua nell'infiltrometro...`, `livello prefissato per lo specifico gradino di prova`, Section 6 Reference Paper link).
+4. Regenerate `doc/SHUIDI_Complete_Walkthrough_And_Review_Guide.docx` for `v6.3.8`.
+
+### 3. Execute (E)
+- Added `public/docs/SHUIDI_Field_Methodology_Reference.pdf` and updated `src/lib/i18n.ts`, `src/app/help/page.tsx`, and `doc/SHUIDI_Complete_Walkthrough_And_Review_Guide.docx`.
+
+### 4. Testing (T)
+- `npm test`: 15/15 unit tests pass (EN/IT key parity verified).
+- `npm run lint`: exits 0 (`--max-warnings=0`).
+- `npm run build`: Next.js production build exits 0 (10/10 routes).

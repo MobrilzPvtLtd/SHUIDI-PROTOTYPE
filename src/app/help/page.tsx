@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { BookOpen, Printer, Search } from "lucide-react";
+import { BookOpen, FileText, Printer, Search } from "lucide-react";
 import { useShuidi } from "@/context/ShuidiContext";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -36,23 +36,27 @@ const MANUAL_SECTIONS = {
   IT: [
     {
       title: "1. Posizionamento dell'infiltrometro e Geometria",
-      body: "Inserire l'infiltrometro verticalmente nello scavo alla quota stabilita. Il diametro interno standard del tubo è di 295 mm (raggio 0.1475 m). Se si utilizza un diametro differente, selezionare 'Diametro Personalizzato' nella schermata iniziale per ricalcolare automaticamente la sezione (pi * r^2).",
+      body: "Inserire l'infiltrometro verticalmente nello scavo alla quota stabilita. Rilevare la stratigrafia nello scavo, la quota di fondo scavo e lo spessore del terreno impermeabile in superficie. Il diametro interno standard del tubo è di 295 mm (raggio 0.1475 m). Se si utilizza un diametro differente, selezionare 'Diametro Personalizzato' (in mm o pollici) nella schermata iniziale per ricalcolare automaticamente la sezione (pi * r^2).",
     },
     {
       title: "2. Temperatura dell'Acqua e Correzione Viscosità (Rt)",
       body: "Misurare la temperatura dell'acqua usata per l'esecuzione delle prove nella tanica con un termometro portatile. Inserire il valore in gradi Celsius (da 1 °C a 50 °C) o passare a Fahrenheit (°F) nella schermata di impostazione. SHUIDI calcola automaticamente il fattore di correzione viscosità relativo alla temperatura: Rt = (2.2902 * 0.9842^T) / (T^0.1702).",
     },
     {
-      title: "3. Doppia Procedura (Suolo Insaturo e Saturo)",
-      body: "La normativa vigente richiede l'esecuzione della prova sia in condizioni insature (suolo asciutto) che in condizioni sature (suolo saturo). Eseguire prima la prova su suolo asciutto, effettuare la saturazione del terreno e procedere con la prova satura.",
+      title: "3. Doppia Procedura (Terreno Asciutto e Saturo)",
+      body: "La normativa vigente richiede l'esecuzione della prova sia in condizioni insature (terreno asciutto) che in condizioni sature (terreno saturo). Eseguire prima la prova su terreno asciutto, poi effettuare la saturazione del terreno versando ulteriore abbondante acqua nell'infiltrometro. Procedere poi con la prova satura.",
     },
     {
-      title: "4. Utilizzo del Cronometro da Campo",
-      body: "Quando l'operatore nello scavo segnala il raggiungimento del livello prefissato, l'operatore in superficie preme il grande pulsante verde REGISTRA DATO. Il tempo cumulativo viene salvato istantaneamente. Al completamento dell'ultima fase, un avviso blocca il timer ed evidenzia l'infiltrabilità minima tra tutte quelle registrate (mm/h). Vedi anche Sezione 5 (Per Ulteriori Approfondimenti).",
+      title: "4. Ispezione Scavo e Rilievo Quote",
+      body: "Il tecnico nello scavo ispeziona le pareti scavate e rileva la stratigrafia, la quota di fondo scavo (metri o piedi dal piano campagna) e lo spessore del terreno impermeabile in superficie. L'operatore in superficie registra tutti i dati nella schermata di Configurazione.",
     },
     {
-      title: "5. Per Ulteriori Approfondimenti (Riferimenti Metodologici)",
-      body: "Per i dettagli completi sulla metodologia di prova sul campo, lo schema delle quote (Piano Campagna C, Fondo Strato Impermeabile A, Fondo Scavo B) e l'articolo scientifico originale di riferimento, consultare il documento tecnico La Boscarina allegato (disponibile offline nell'APK Android di produzione).",
+      title: "5. Utilizzo del Cronometro da Campo",
+      body: "Quando l'operatore nello scavo segnala il raggiungimento del livello prefissato per lo specifico gradino di prova, l'operatore in superficie preme il grande pulsante verde REGISTRA DATO. Il tempo cumulativo viene salvato istantaneamente. Al completamento dell'ultimo gradino, un avviso blocca il timer ed evidenzia l'infiltrabilità verticale minima tra tutte quelle registrate (mm/h). Vedi anche Sezione 6 (Per Ulteriori Approfondimenti).",
+    },
+    {
+      title: "6. Per Ulteriori Approfondimenti (Riferimenti Metodologici)",
+      body: "Per i dettagli completi sulla metodologia di prova sul campo, lo schema delle quote (Piano Campagna C, Fondo Strato Impermeabile A, Fondo Scavo B) e l'articolo scientifico originale di riferimento di Dott. Geol. Mario Lunghi, consultare il documento PDF allegato qui sotto (disponibile offline).",
     },
   ],
 };
@@ -79,7 +83,7 @@ export default function HelpPage() {
           <p className="text-sm text-[#475569] mt-1">
             {lang === "EN"
               ? "Bilingual geotechnical procedure reference (100% available offline)."
-              : "Guida procedurale geotecnica bilingue (disponibile 100% offline)."}
+              : "Guida all'uso del software, spiegazione delle formule utilizzate e modalità di esecuzione del test in campagna."}
           </p>
         </div>
 
@@ -131,10 +135,25 @@ export default function HelpPage() {
               <BookOpen className="w-4 h-4 text-[#0A4D94]" />
               <h2 className="text-base font-bold text-[#0F172A]">{sec.title}</h2>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-3">
               <p className="text-sm text-[#334155] leading-relaxed">
                 {sec.body}
               </p>
+              {sec.title.startsWith("6.") && (
+                <a
+                  href="/docs/SHUIDI_Field_Methodology_Reference.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#0A4D94] text-white text-xs font-bold hover:bg-[#083D77] no-print"
+                >
+                  <FileText className="w-4 h-4" />
+                  <span>
+                    {lang === "EN"
+                      ? "Open / Download Original Methodology Paper (PDF)"
+                      : "Apri / Scarica Articolo Metodologico Originale (PDF)"}
+                  </span>
+                </a>
+              )}
             </CardContent>
           </Card>
         ))}
